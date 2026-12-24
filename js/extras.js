@@ -27,7 +27,7 @@
   function xs() { save('x', X); }
   var LANGS = {
     en: {
-      'سورية': 'Syria', 'المحطات': 'Stations', 'بودكاست': 'Podcasts', 'تصفّح المحطات': 'Browse stations', 'محطاتك المفضلة': 'Your favorites', 'المزيد': 'More', 'الكل': 'All', 'اربط تلفازك': 'Connect your TV', 'الرئيسية': 'Home', 'التلفاز': 'TV', 'اختر محطة': 'Pick a station', 'عربية': 'Arabic', 'المفضلة': 'Favorites', 'الإعدادات': 'Settings',
+      'مفعّلة': 'On', 'غير مفعّلة': 'Off', 'مفعّل': 'On', 'معطّل': 'Off', 'لا يوجد': 'None', 'دمشق': 'Damascus', 'سورية': 'Syria', 'المحطات': 'Stations', 'بودكاست': 'Podcasts', 'تصفّح المحطات': 'Browse stations', 'محطاتك المفضلة': 'Your favorites', 'المزيد': 'More', 'الكل': 'All', 'اربط تلفازك': 'Connect your TV', 'الرئيسية': 'Home', 'التلفاز': 'TV', 'اختر محطة': 'Pick a station', 'عربية': 'Arabic', 'المفضلة': 'Favorites', 'الإعدادات': 'Settings',
       'المحطات السورية': 'Syrian stations', 'محطات عربية': 'Arab stations',
       'مفضلة': 'Favorite', 'مؤقت النوم': 'Sleep timer', 'على التلفاز': 'On TV', 'تسجيل': 'Record',
       'مباشر': 'Live', 'الأكثر استماعاً': 'Most played', 'استمعت مؤخراً': 'Recently played',
@@ -40,7 +40,7 @@
       'مشاركة': 'Share', 'قائمة': 'List', 'سيارة': 'Car mode', 'ابحث عن محطة أو مدينة…': 'Search a station or city…'
     },
     de: {
-      'سورية': 'Syrien', 'الرئيسية': 'Start', 'التلفاز': 'TV', 'اختر محطة': 'Sender wählen', 'عربية': 'Arabisch', 'المفضلة': 'Favoriten', 'الإعدادات': 'Einstellungen',
+      'المحطات': 'Sender', 'بودكاست': 'Podcasts', 'تصفّح المحطات': 'Sender entdecken', 'محطاتك المفضلة': 'Deine Favoriten', 'المزيد': 'Mehr', 'الكل': 'Alle', 'اربط تلفازك': 'TV verbinden', 'مفعّلة': 'An', 'غير مفعّلة': 'Aus', 'مفعّل': 'An', 'معطّل': 'Aus', 'لا يوجد': 'Keine', 'دمشق': 'Damaskus', 'سورية': 'Syrien', 'الرئيسية': 'Start', 'التلفاز': 'TV', 'اختر محطة': 'Sender wählen', 'عربية': 'Arabisch', 'المفضلة': 'Favoriten', 'الإعدادات': 'Einstellungen',
       'المحطات السورية': 'Syrische Sender', 'محطات عربية': 'Arabische Sender',
       'مفضلة': 'Favorit', 'مؤقت النوم': 'Einschlaftimer', 'على التلفاز': 'Am TV', 'تسجيل': 'Aufnahme',
       'مباشر': 'Live', 'الأكثر استماعاً': 'Meistgehört', 'استمعت مؤخراً': 'Zuletzt gehört',
@@ -55,6 +55,7 @@
   };
   var lang = X.lang || 'ar';
   function T(s) { return lang !== 'ar' && LANGS[lang] && LANGS[lang][s] ? LANGS[lang][s] : s; }
+  RS.T = T;
   function translateDom(root) {
     if (lang === 'ar') return;
     var w = document.createTreeWalker(root || document.body, NodeFilter.SHOW_TEXT, null), n, list = [];

@@ -16,6 +16,11 @@
     airplay: '<path d="M3 4h18a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1h-3l-1.7-2H20V6H4v9h2.7L5 17H3a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zm9 9 6 8H6z"/>',
     search: '<path d="M10.5 3a7.5 7.5 0 0 1 6 12l4.3 4.3-1.5 1.5-4.3-4.3A7.5 7.5 0 1 1 10.5 3zm0 2a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11z"/>',
     gear: '<path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zm8.3 5.2-1.7-.3a6.9 6.9 0 0 0-.6-1.4l1-1.4a.8.8 0 0 0-.1-1l-1.2-1.2a.8.8 0 0 0-1-.1l-1.4 1c-.4-.3-.9-.5-1.4-.6l-.3-1.7a.8.8 0 0 0-.8-.7h-1.7a.8.8 0 0 0-.8.7l-.3 1.7c-.5.1-1 .3-1.4.6l-1.4-1a.8.8 0 0 0-1 .1L5.1 9.6a.8.8 0 0 0-.1 1l1 1.4c-.3.4-.5.9-.6 1.4l-1.7.3a.8.8 0 0 0-.7.8v1.7c0 .4.3.8.7.8l1.7.3c.1.5.3 1 .6 1.4l-1 1.4a.8.8 0 0 0 .1 1l1.2 1.2c.3.3.7.3 1 .1l1.4-1c.4.3.9.5 1.4.6l.3 1.7c.1.4.4.7.8.7h1.7c.4 0 .8-.3.8-.7l.3-1.7c.5-.1 1-.3 1.4-.6l1.4 1c.3.2.7.2 1-.1l1.2-1.2c.3-.3.3-.7.1-1l-1-1.4c.3-.4.5-.9.6-1.4l1.7-.3c.4-.1.7-.4.7-.8v-1.7c0-.4-.3-.8-.7-.8z"/>',
+    palette: '<path d="M12 3a9 9 0 0 0 0 18c1.400 0 2-1 2-2 0-1.200-.9-1.600-.9-2.500 0-.8.7-1.500 1.600-1.500H17a4 4 0 0 0 4-4c0-4.400-4-8-9-8zM7 13.500A1.500 1.500 0 1 1 7 10.500a1.500 1.500 0 0 1 0 3zm3-4.500a1.500 1.500 0 1 1 0-3 1.500 1.500 0 0 1 0 3zm5 0a1.500 1.500 0 1 1 0-3 1.500 1.500 0 0 1 0 3z"/>',
+    moon: '<path d="M20.500 14.600A8.500 8.500 0 0 1 9.400 3.500a8.500 8.500 0 1 0 11.100 11.100z"/>',
+    sync: '<path d="M12 5V2L7.500 6 12 10V7a5 5 0 0 1 4.600 7l1.500 1.500A7 7 0 0 0 12 5zM7.400 10 5.900 8.500A7 7 0 0 0 12 19v3l4.500-4L12 14v3a5 5 0 0 1-4.600-7z"/>',
+    bell: '<path d="M12 22a2.300 2.300 0 0 0 2.300-2H9.700A2.300 2.300 0 0 0 12 22zm7-6v-5.500a7 7 0 0 0-5.500-6.800V3a1.500 1.500 0 0 0-3 0v.7A7 7 0 0 0 5 10.500V16l-2 2v1h18v-1z"/>',
+    note: '<path d="M9 4v10.300A3.500 3.500 0 1 0 11 17.500V8h7V4z"/>',
     home: '<path d="M12 3 2.800 10.600l1.300 1.500L5 11.400V20a1 1 0 0 0 1 1h4.500v-5.500h3V21H18a1 1 0 0 0 1-1v-8.600l.9.7 1.300-1.500z"/>',
     back: '<path d="M9.300 5.300 16 12l-6.700 6.700-1.500-1.500L13 12 7.800 6.800z"/>',
     more: '<path d="M5 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm7 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm7 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/>',
@@ -551,6 +556,11 @@
   }
 
   // ---------- التنقّل بين الصفحات ----------
+  // حركة الانتقال الوحيدة في التطبيق: ظهور مع صعود خفيف
+  function enter(el) {
+    if (!el || !el.animate || prefs.calm || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+    el.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 220, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' });
+  }
   // كل تبويب صفحة تحفظ موضع تمريرها. الضغط على التبويب الحالي يعود لأعلاه
   var pageY = {};
   function go(page) {
@@ -569,6 +579,7 @@
     if (RS.hooks.page) RS.hooks.page(page, false);
     renderList();
     sc.scrollTop = pageY[page] || 0;
+    enter(sc);
     if (page === 'tv') paintTv();
   }
   $('top-search').addEventListener('click', function () { go('stations'); $('q').focus(); });
@@ -1233,7 +1244,7 @@
   }, function () { /* لا يوجد فحص بعد */ });
 
   RS.S = S; RS.audio = audio; RS.play = play; RS.stop = stop; RS.toggle = toggle; RS.step = step; RS.toast = toast;
-  RS.go = go; RS.tileHTML = tileHTML;
+  RS.go = go; RS.enter = enter; RS.tileHTML = tileHTML;
   RS.openSheet = openSheet; RS.closeSheet = closeSheet; RS.load = load; RS.save = save; RS.esc = esc; RS.svg = svg;
   RS.findStation = findStation; RS.renderList = renderList; RS.renderPlayer = renderPlayer; RS.prefs = prefs;
   RS.PREFS_DEF = PREFS_DEF; RS.PROXY = PROXY; RS.paintIcons = paintIcons; RS.applyPrefs = applyPrefs;

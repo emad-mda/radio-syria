@@ -115,7 +115,7 @@
   function openShow(p) {
     var my = ++req, id = p.id, title = p.title;
     if (!show) showsY = $('scroll').scrollTop;
-    head(p); fill(SKEL); note(''); $('scroll').scrollTop = 0;
+    head(p); fill(SKEL); note(''); $('scroll').scrollTop = 0; RS.enter($('page-pods'));
     show = { id: id, title: title, by: p.by || '', image: cover(p) };
     fetchShow(id).then(function (r) {
       if (my !== req) return;
@@ -193,6 +193,7 @@
   };
   function paintSync() {
     var c = load('syncCode', ''), ok = /^\d{10}$/.test(c);
+    paintGroups();
     $('sync-off').classList.toggle('hidden', ok); $('sync-on').classList.toggle('hidden', !ok);
     if (!ok) return;
     $('sync-num').textContent = c;
@@ -261,11 +262,31 @@
   }
 
   // ========== عام ==========
+  function count(n, one, two, few, many) { return n === 0 ? RS.T('لا يوجد') : n === 1 ? one : n === 2 ? two : n + ' ' + (n % 100 >= 3 && n % 100 <= 10 ? few : many); }
+  // القيمة الحالية بجانب اسم كل مجموعة، كي تُعرف دون فتحها
+  function paintGroups() {
+    var x = load('x', {}), slots = load('slots', {}), pf = load('prefs', {}), city = R.city(RM.city) || R.city('damascus');
+    var auto = (x.news && x.news.on) || Object.keys(slots).some(function (k) { return slots[k]; });
+    var v = {
+      look: RS.T(pf.theme === 'black' ? 'أسود تماماً' : 'داكن'),
+      ramadan: RS.T(city.name),
+      sync: RS.T(/^\d{10}$/.test(load('syncCode', '')) ? 'مفعّلة' : 'غير مفعّلة'),
+      remind: count(load('reminders', []).length, 'تذكير واحد', 'تذكيران', 'تذكيرات', 'تذكيراً'),
+      auto: RS.T(auto ? 'مفعّل' : 'معطّل'),
+      songs: count(load('songs', []).length, 'أغنية واحدة', 'أغنيتان', 'أغانٍ', 'أغنية'),
+      data: count(S.all.filter(function (s) { return !RS.deadIds[s.id]; }).length, 'محطة واحدة', 'محطتان', 'محطات', 'محطة'),
+      backup: { ar: 'عربي', en: 'English', de: 'Deutsch' }[x.lang || 'ar'],
+      about: '3.2'
+    };
+    Object.keys(v).forEach(function (k) { $('gv-' + k).textContent = v[k]; });
+  }
   function openGroup(id) { $('prefs-btn').click(); $(id).open = true; setTimeout(function () { $(id).scrollIntoView({ block: 'start' }); }, 60); }
 
   function start() {
     S = RS.S;
-    var ps = H.settings; H.settings = function () { if (ps) ps(); paintRmd(); paintSync(); };
+    var ps = H.settings; H.settings = function () { if (ps) ps(); paintRmd(); paintSync(); paintGroups(); };
+    // التغيير داخل مجموعة (أو وصول رد من الوسيط) ينعكس عند إغلاقها أو لمس أي شيء
+    ['click', 'change', 'toggle'].forEach(function (e) { $('prefs-sheet').addEventListener(e, function () { setTimeout(paintGroups, 0); }, true); });
     var pp = H.player; H.player = function () { if (pp) pp(); paintSeek(); };
     // قسم واحد مفتوح في كل مرة
     Array.prototype.forEach.call(document.querySelectorAll('.grp'), function (d) {
@@ -285,7 +306,7 @@
     var hp = H.page;
     H.page = function (page, again) { if (hp) hp(page, again); if (page === 'pods' && (again || !$('pods').firstChild)) shows(); };
     H.tv = loadAlb;
-    on('pod-back', 'click', function () { shows(); $('scroll').scrollTop = showsY; });
+    on('pod-back', 'click', function () { shows(); $('scroll').scrollTop = showsY; RS.enter($('page-pods')); });
     on('pod-sub', 'click', function () { if (show) { toggleSub(show.id); paintSub(show.id); } });
     $('home-pods').innerHTML = known().slice(0, 10).map(podTile).join(''); RS.hydrateLogos($('home-pods'));
     on('pod-q', 'input', searchPods);

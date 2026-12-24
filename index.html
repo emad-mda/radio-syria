@@ -198,12 +198,12 @@
       <button class="grab" data-close="prefs-sheet" aria-label="إغلاق"><span data-icon="chevron"></span></button>
       <h2>الإعدادات</h2>
 
-      <details class="grp" id="grp-look"><summary>المظهر والأقسام</summary>
+      <details class="grp" id="grp-look"><summary><span class="g-ic" data-icon="palette"></span><b>المظهر والأقسام</b><em id="gv-look"></em></summary>
         <div id="prefs" class="prefs"></div>
         <button class="wide-btn ghost" id="prefs-reset">استعادة الإعدادات الافتراضية</button>
       </details>
 
-      <details class="grp" id="grp-ramadan"><summary>رمضان والأعياد</summary>
+      <details class="grp" id="grp-ramadan"><summary><span class="g-ic" data-icon="moon"></span><b>رمضان والأعياد</b><em id="gv-ramadan"></em></summary>
         <div class="pref"><span>رمضان والأعياد (ألوان وتهنئة)</span><button type="button" class="switch" id="x-season-on" role="switch"><i></i></button></div>
         <div class="pref"><span>معاينة الآن</span><div class="seg" id="x-prev"><button type="button" data-p="">إيقاف</button><button type="button" data-p="ramadan">رمضان</button><button type="button" data-p="eid">عيد</button></div></div>
         <label class="lbl">مدينة المواقيت<select id="rmd-city" class="xsel"></select></label>
@@ -213,7 +213,7 @@
         <p class="muted small">المواقيت حسابية وقد تختلف دقائق عن تقويم مدينتك. الإشعارات تعمل في رمضان فقط، وعند تفعيلها يُحفظ موقع المدينة المختارة على الوسيط.</p>
       </details>
 
-      <details class="grp" id="grp-sync"><summary>المزامنة بين الجوالات</summary>
+      <details class="grp" id="grp-sync"><summary><span class="g-ic" data-icon="sync"></span><b>المزامنة بين الجوالات</b><em id="gv-sync"></em></summary>
         <p class="muted small">تُزامَن المفضلة والقوائم والتقييمات واشتراكات البودكاست بين جوالين أو أكثر، بلا تلفاز.</p>
         <div id="sync-off">
           <button class="wide-btn" id="sync-new">أنشئ رمز مزامنة</button>
@@ -229,7 +229,7 @@
         </div>
       </details>
 
-      <details class="grp" id="grp-remind"><summary>التذكيرات</summary>
+      <details class="grp" id="grp-remind"><summary><span class="g-ic" data-icon="bell"></span><b>التذكيرات</b><em id="gv-remind"></em></summary>
         <div id="reminders" class="songs"></div>
         <div class="alarm-row">
           <input type="time" id="alarm-time" class="field" value="07:00">
@@ -241,7 +241,7 @@
         <p class="muted small" id="alarm-note">يحتاج التطبيق مثبتاً على الشاشة الرئيسية وسماح الإشعارات.</p>
       </details>
 
-      <details class="grp" id="grp-auto"><summary>تشغيل حسب الوقت</summary>
+      <details class="grp" id="grp-auto"><summary><span class="g-ic" data-icon="timer"></span><b>تشغيل حسب الوقت</b><em id="gv-auto"></em></summary>
         <h3>محطة كل فترة من اليوم</h3>
         <p class="muted small">تظهر جاهزة للتشغيل عند فتح التطبيق، وتُشغَّل تلقائياً على التلفاز (يلزم رمز الربط).</p>
         <div class="slots">
@@ -256,7 +256,7 @@
         <p class="muted small">يعمل ما دام التطبيق مفتوحاً أو يشغّل بثاً في الخلفية. للتنبيه وهو مغلق استعمل «التذكيرات».</p>
       </details>
 
-      <details class="grp" id="grp-songs"><summary>الأغاني والإحصائيات</summary>
+      <details class="grp" id="grp-songs"><summary><span class="g-ic" data-icon="note"></span><b>الأغاني والإحصائيات</b><em id="gv-songs"></em></summary>
         <h3>أغاني محفوظة</h3>
         <div id="songs" class="songs"></div>
         <button class="wide-btn ghost" id="x-hist-open">سجل الأغاني</button>
@@ -265,14 +265,14 @@
         <button class="wide-btn ghost" id="clear-btn">مسح «استمعت مؤخراً»</button>
       </details>
 
-      <details class="grp" id="grp-data"><summary>المحطات والبيانات</summary>
+      <details class="grp" id="grp-data"><summary><span class="g-ic" data-icon="radio"></span><b>المحطات والبيانات</b><em id="gv-data"></em></summary>
         <button class="wide-btn ghost" id="refresh-btn">تحديث دليل المحطات</button>
         <button class="wide-btn ghost" id="x-health-open">صحة المحطات</button>
         <p class="muted small" id="x-usage"></p>
         <p id="hidden-note" class="muted small"></p>
       </details>
 
-      <details class="grp" id="grp-backup"><summary>اللغة والنسخ الاحتياطي</summary>
+      <details class="grp" id="grp-backup"><summary><span class="g-ic" data-icon="globe"></span><b>اللغة والنسخ الاحتياطي</b><em id="gv-backup"></em></summary>
         <div class="pref"><span>اللغة</span><div class="seg" id="x-lang"><button type="button" data-l="ar">عربي</button><button type="button" data-l="en">EN</button><button type="button" data-l="de">DE</button></div></div>
         <p class="muted small">ترجمة الواجهة الرئيسية فقط، وتُطبَّق بعد إعادة التشغيل.</p>
         <button class="wide-btn ghost" id="x-bk-out">تصدير نسخة احتياطية</button>
@@ -281,10 +281,10 @@
         <p class="muted small">تحفظ المفضلة والقوائم والإعدادات في ملف، وتفيد عند تغيير الجوال أو الفصل بين Safari والتطبيق المثبّت.</p>
       </details>
 
-      <details class="grp" id="grp-about"><summary>حول التطبيق</summary>
+      <details class="grp" id="grp-about"><summary><span class="g-ic" data-icon="info"></span><b>حول التطبيق</b><em id="gv-about"></em></summary>
         <p>إذاعات سورية وعربية مباشرة. المحطات الإضافية من دليل Radio Browser المفتوح وتُحدَّث تلقائياً.</p>
         <h3>اختصار Siri</h3><p class="muted small">أنشئ في تطبيق «الاختصارات» إجراء «فتح عناوين URL» برابط المحطة (زر «مشاركة» في شاشة التشغيل)، ثم قل: «يا Siri، شغّل …».</p>
-        <p class="muted small">النسخة 3.0 · نسخة الأيفون من تطبيق شاشة LG</p>
+        <p class="muted small">النسخة 3.2 · نسخة الأيفون من تطبيق شاشة LG</p>
       </details>
     </div>
   </div>
