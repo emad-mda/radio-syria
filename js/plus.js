@@ -32,7 +32,7 @@
       c.innerHTML = '<div class="rmd-l"><span id="rmd-what"></span><b id="rmd-left"></b><button id="rmd-place"></button></div><div class="rmd-t" id="rmd-times"></div><button class="xbtn" id="rmd-quran">إذاعات القرآن</button>';
       $('home-hero').insertAdjacentElement('afterend', c);
       on('rmd-place', 'click', function () { openGroup('grp-ramadan'); });
-      on('rmd-quran', 'click', function () { var q = document.querySelector('[data-xcat="quran"]'); if (q) { q.click(); $('disc-h').scrollIntoView({ block: 'start' }); } });
+      on('rmd-quran', 'click', function () { document.querySelector('#home-cats [data-xcat="quran"]').click(); });
     }
     $('rmd-what').textContent = n.k === 'iftar' ? 'الإفطار بعد' : 'الإمساك بعد';
     $('rmd-left').textContent = R.left(n.at - now);
@@ -74,18 +74,30 @@
   // ========== البودكاست ==========
   var subs = load('podSubs', []), pos = load('podPos', {}), eps = [], show = null, cache = {}, req = 0, posAt = 0, RATES = [1, 1.25, 1.5, 2, 0.75], rate = load('podRate', 1), dragging = false;
   function isSub(id) { return subs.some(function (x) { return x.id === id; }); }
-  function art(img, name) { return '<div class="art' + (img ? ' full' : '') + '" style="--c:#0f766e"><img alt="" loading="lazy"' + (img ? ' data-src="' + esc(img) + '"' : '') + '><span class="mono">' + esc(name.split(' ')[0].slice(0, 7)) + '</span></div>'; }
-  function showRow(p) {
-    var im = p.image || (cache[p.id] && cache[p.id].image) || '';
-    return '<div class="row" data-pod="' + p.id + '">' + art(im, p.title) + '<div class="meta"><div class="name">' + esc(p.title) + '</div><div class="sub">' + esc(p.by || '') + '</div></div>' + (isSub(p.id) ? '<span class="rt">مشترك</span>' : '') + '</div>';
+  function cover(p) {
+    var known = window.PODCASTS.filter(function (x) { return x.id === p.id; })[0];
+    return p.image || (cache[p.id] && cache[p.id].image) || (known && known.image) || '';
   }
+  function art(p) {
+    var img = cover(p);
+    return '<div class="art' + (img ? ' full' : '') + '" style="--c:#0f766e"><img alt="" loading="lazy"' + (img ? ' data-src="' + esc(img) + '"' : '') + '><span class="mono">' + esc(p.title.slice(0, 22)) + '</span></div>';
+  }
+  function podTile(p) { return '<div class="tile"><button class="tile-b" data-pod="' + p.id + '">' + art(p) + '<b>' + esc(p.title) + '</b><small>' + esc(p.by || '') + '</small></button></div>'; }
   function fill(html) { $('pods').innerHTML = html; RS.hydrateLogos($('pods')); }
   function note(t) { $('pod-note').textContent = t || ''; $('pod-note').classList.toggle('hidden', !t); }
-  function head(title, inShow) { $('pod-h').textContent = title; $('pod-top').classList.toggle('hidden', !inShow); $('pod-search').classList.toggle('hidden', !!inShow); }
+  function head(p) {
+    $('pod-top').classList.toggle('hidden', !p); $('pod-search').classList.toggle('hidden', !!p);
+    if (!p) return;
+    $('pod-h').textContent = p.title; $('pod-by').textContent = p.by || '';
+    $('pod-art').innerHTML = art(p); RS.hydrateLogos($('pod-art'));
+    paintSub(p.id);
+  }
+  function paintSub(id) { var on = isSub(id); $('pod-sub').textContent = on ? 'مشترك ✓' : 'اشتراك'; $('pod-sub').setAttribute('aria-pressed', on); }
+  var SKEL = new Array(6).join('<div class="row skel"><div class="meta"><i></i><i></i></div></div>'), showsY = 0;
   function known() { return subs.concat(window.PODCASTS.filter(function (p) { return !isSub(p.id); })); }
   function renderShows() {
-    show = null; req++; head('بودكاست', false); note('');
-    var sec = function (t, l) { return l.length ? '<h3>' + t + '</h3>' + l.map(showRow).join('') : ''; };
+    show = null; req++; head(null); note('');
+    var sec = function (t, l) { return l.length ? '<h2 class="sec-h">' + t + '</h2><div class="pgrid">' + l.map(podTile).join('') + '</div>' : ''; };
     var rest = window.PODCASTS.filter(function (p) { return !isSub(p.id); });
     fill(sec('اشتراكاتي', subs) + sec('سورية', rest.filter(function (p) { return p.cat === 'syria'; })) + sec('عربية', rest.filter(function (p) { return p.cat === 'arab'; })));
   }
@@ -95,22 +107,22 @@
   }
   function when(ms) { return ms ? new Date(ms).toLocaleDateString('ar', { day: 'numeric', month: 'long', year: 'numeric' }) : ''; }
   function renderEps() {
-    $('pod-sub').textContent = isSub(show.id) ? 'إلغاء الاشتراك' : 'اشتراك';
     fill(eps.map(function (e) {
       var p = pos[e.id], info = [p === -1 ? '✓ سمعتها' : p > 0 ? 'وصلت ' + P.clock(p) : '', when(e.at), e.dur ? P.clock(e.dur) : ''].filter(Boolean).join(' · ');
       return '<div class="row ep' + (S.current && S.current.id === e.id ? ' current' : '') + '" data-sid="' + esc(e.id) + '"><div class="meta"><div class="name">' + esc(e.name) + '</div><div class="sub">' + esc(info) + '</div></div><span class="pc">' + RS.svg('play') + '</span></div>';
     }).join(''));
   }
-  function openShow(id, title) {
-    var my = ++req;
-    head(title || 'بودكاست', true); fill(''); note('جاري تحميل الحلقات…'); $('pod-sub').textContent = isSub(id) ? 'إلغاء الاشتراك' : 'اشتراك';
-    show = { id: id, title: title || '' };
+  function openShow(p) {
+    var my = ++req, id = p.id, title = p.title;
+    if (!show) showsY = $('scroll').scrollTop;
+    head(p); fill(SKEL); note(''); $('scroll').scrollTop = 0;
+    show = { id: id, title: title, by: p.by || '', image: cover(p) };
     fetchShow(id).then(function (r) {
       if (my !== req) return;
-      show = { id: id, title: title || r.title, by: r.by || '', image: r.image || '' };
+      show = { id: id, title: title || r.title, by: r.by || p.by || '', image: r.image || cover(p) };
       eps = r.episodes.map(function (e) { var st = P.station({ id: id, title: show.title, image: r.image }, e); st.at = e.at; return st; });
-      note(''); head(show.title, true); renderEps(); $('pod-sheet').querySelector('.sheet-body').scrollTop = 0;
-    }, function () { if (my === req) note('تعذّر تحميل هذا البرنامج. جرّب بعد قليل.'); });
+      renderEps();
+    }, function () { if (my === req) { fill('<button class="wide-btn ghost" id="pod-retry">حاول من جديد</button>'); note('تعذّر تحميل حلقات هذا البرنامج.'); $('pod-retry').addEventListener('click', function () { openShow(p); }); } });
   }
   function toggleSub(id) {
     if (isSub(id)) { subs = subs.filter(function (x) { return x.id !== id; }); RS.toast('أُلغي الاشتراك'); }
@@ -130,7 +142,7 @@
       var my = ++req; note('جاري البحث…');
       api('/pod/search?q=' + encodeURIComponent(q)).then(function (r) {
         if (my !== req) return;
-        results = r.results; note(r.results.length ? '' : 'لا نتائج'); fill(r.results.map(showRow).join(''));
+        results = r.results; note(r.results.length ? '' : 'لا نتائج'); fill('<div class="pgrid">' + r.results.map(podTile).join('') + '</div>');
       }, function () { if (my === req) note('تعذّر البحث. تحقق من الاتصال.'); });
     }, 450);
   }
@@ -199,11 +211,10 @@
   var photos = [], albBusy = false;
   function albCode() { var c = load('castCode', ''); return /^\d{10}$/.test(c) ? c : ''; }
   function renderAlb() {
-    var c = albCode();
+    var c = albCode(); if (!c) return;
     $('alb-add').classList.toggle('hidden', !c);
     $('alb').innerHTML = c ? photos.map(function (p) { return '<div class="ph"><img alt="" loading="lazy" src="' + PROXY + '/album/' + c + '/' + p.id + '"><button data-del="' + p.id + '" aria-label="حذف الصورة">✕</button></div>'; }).join('') : '';
-    if (!c) $('alb-note').textContent = 'اربط التلفاز أولاً (رمز QR فوق)، ثم أضف صورك.';
-    else if (!albBusy) $('alb-note').textContent = photos.length ? photos.length + ' من 30 صورة. اختر على التلفاز: الإعدادات ← شكل شاشة التوقف ← صورة.' : 'لا صور بعد.';
+    if (!albBusy) $('alb-note').textContent = photos.length ? photos.length + ' من 30 صورة. لتظهر: إعدادات التلفاز ← شكل شاشة التوقف ← صورة.' : 'أضف صورك لتظهر على التلفاز وقت التوقف.';
   }
   function loadAlb() {
     var c = albCode(); renderAlb(); if (!c) return;
@@ -270,14 +281,20 @@
     on('rmd-push-imsak', 'click', function () { togglePush('imsak'); });
     setInterval(card, 1000); card();
     // البودكاست
-    on('tab-pods', 'click', function () { if (!show) renderShows(); RS.openSheet('pod-sheet'); });
-    on('pod-back', 'click', function () { $('pod-q').value = ''; renderShows(); });
-    on('pod-sub', 'click', function () { if (show) { toggleSub(show.id); $('pod-sub').textContent = isSub(show.id) ? 'إلغاء الاشتراك' : 'اشتراك'; } });
+    function shows() { $('pod-q').value = ''; renderShows(); }
+    var hp = H.page;
+    H.page = function (page, again) { if (hp) hp(page, again); if (page === 'pods' && (again || !$('pods').firstChild)) shows(); };
+    H.tv = loadAlb;
+    on('pod-back', 'click', function () { shows(); $('scroll').scrollTop = showsY; });
+    on('pod-sub', 'click', function () { if (show) { toggleSub(show.id); paintSub(show.id); } });
+    $('home-pods').innerHTML = known().slice(0, 10).map(podTile).join(''); RS.hydrateLogos($('home-pods'));
     on('pod-q', 'input', searchPods);
-    on('pods', 'click', function (e) {
+    document.addEventListener('click', function (e) {
       var r = e.target.closest('[data-pod]'); if (!r) return;
       var id = +r.getAttribute('data-pod'), p = known().concat(results).filter(function (x) { return x.id === id; })[0];
-      openShow(id, p && p.title);
+      if (!p) return;
+      if (S.page !== 'pods') { RS.go('pods'); show = null; }
+      openShow(p);
     });
     on('np-back', 'click', function () { RS.seekBy(-15); paintSeek(); });
     on('np-fwd', 'click', function () { RS.seekBy(30); paintSeek(); });
@@ -303,7 +320,6 @@
     var m = /[?&]sync=(\d{10})/.exec(RS.bootSearch || location.search);
     if (m) { try { history.replaceState(null, '', location.pathname); } catch (e) { /* ignore */ } join(m[1]); }
     // الألبوم
-    on('tab-tv', 'click', loadAlb);
     on('alb-add', 'click', function () { $('alb-file').click(); });
     on('alb-file', 'change', function () { upload(this.files); });
     on('alb', 'click', function (e) {

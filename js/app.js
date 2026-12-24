@@ -16,6 +16,9 @@
     airplay: '<path d="M3 4h18a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1h-3l-1.7-2H20V6H4v9h2.7L5 17H3a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zm9 9 6 8H6z"/>',
     search: '<path d="M10.5 3a7.5 7.5 0 0 1 6 12l4.3 4.3-1.5 1.5-4.3-4.3A7.5 7.5 0 1 1 10.5 3zm0 2a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11z"/>',
     gear: '<path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zm8.3 5.2-1.7-.3a6.9 6.9 0 0 0-.6-1.4l1-1.4a.8.8 0 0 0-.1-1l-1.2-1.2a.8.8 0 0 0-1-.1l-1.4 1c-.4-.3-.9-.5-1.4-.6l-.3-1.7a.8.8 0 0 0-.8-.7h-1.7a.8.8 0 0 0-.8.7l-.3 1.7c-.5.1-1 .3-1.4.6l-1.4-1a.8.8 0 0 0-1 .1L5.1 9.6a.8.8 0 0 0-.1 1l1 1.4c-.3.4-.5.9-.6 1.4l-1.7.3a.8.8 0 0 0-.7.8v1.7c0 .4.3.8.7.8l1.7.3c.1.5.3 1 .6 1.4l-1 1.4a.8.8 0 0 0 .1 1l1.2 1.2c.3.3.7.3 1 .1l1.4-1c.4.3.9.5 1.4.6l.3 1.7c.1.4.4.7.8.7h1.7c.4 0 .8-.3.8-.7l.3-1.7c.5-.1 1-.3 1.4-.6l1.4 1c.3.2.7.2 1-.1l1.2-1.2c.3-.3.3-.7.1-1l-1-1.4c.3-.4.5-.9.6-1.4l1.7-.3c.4-.1.7-.4.7-.8v-1.7c0-.4-.3-.8-.7-.8z"/>',
+    home: '<path d="M12 3 2.800 10.600l1.300 1.500L5 11.400V20a1 1 0 0 0 1 1h4.500v-5.500h3V21H18a1 1 0 0 0 1-1v-8.600l.9.7 1.300-1.500z"/>',
+    back: '<path d="M9.300 5.300 16 12l-6.700 6.700-1.500-1.500L13 12 7.800 6.800z"/>',
+    more: '<path d="M5 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm7 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm7 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/>',
     mic: '<path d="M12 2.5a3.5 3.5 0 0 1 3.5 3.5v5.500a3.5 3.5 0 0 1-7 0V6A3.5 3.5 0 0 1 12 2.500zM5.500 11h2a4.500 4.500 0 0 0 9 0h2a6.500 6.500 0 0 1-5.500 6.420V20.500h-2v-3.080A6.500 6.500 0 0 1 5.500 11z"/>',
     info: '<path d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20zm-1 8v7h2v-7zm1-4a1.3 1.3 0 1 0 0 2.6A1.3 1.3 0 0 0 12 6z"/>',
     close: '<path d="m6.4 5 5.6 5.6L17.6 5 19 6.4 13.4 12l5.6 5.6-1.4 1.4-5.6-5.6L6.4 19 5 17.6l5.6-5.6L5 6.4z"/>',
@@ -33,7 +36,7 @@
   var SLEEP_STEPS = [0, 15, 30, 60, 90];
   var RECENT_MAX = 12;
   var GROUP_COLORS = ['#34d399', '#22d3ee', '#fbbf24', '#f87171', '#c084fc', '#60a5fa', '#f472b6', '#a3e635'];
-  var TAB_TITLES = { syria: 'المحطات السورية', arab: 'محطات عربية', favs: 'المفضلة' };
+  var TAB_TITLES = { home: 'الرئيسية', stations: 'المحطات', favs: 'المفضلة', pods: 'بودكاست', tv: 'التلفاز' };
 
   var $ = function (id) { return document.getElementById(id); };
   function load(k, f) { try { var v = localStorage.getItem('rsm.' + k); return v === null ? f : JSON.parse(v); } catch (e) { return f; } }
@@ -65,7 +68,7 @@
     all: curated.slice(), byId: {},
     current: null, urlIdx: 0, state: 'idle',
     favs: load('favs', []), recent: load('recent', []), failed: load('failed', {}),
-    tab: 'syria', filter: 'الكل', query: '',
+    page: 'home', tab: 'syria', filter: 'الكل', query: '',
     sleepEnd: 0, sleepStep: 0
   };
   function index() { S.byId = {}; S.all.forEach(function (s) { S.byId[s.id] = s; }); }
@@ -113,6 +116,11 @@
     return '<div class="art ' + (cls || '') + (/#full$/.test(s.logo || '') ? ' full' : '') + '" style="--c:' + esc(s.color) + '"><img alt="" loading="lazy"' +
       (s.logo ? ' data-src="' + esc(s.logo) + '"' : '') + '><span class="mono">' + esc(s.mono) + '</span></div>';
   }
+  // بلاطة محطة للصفوف الأفقية؛ heart يضيف زر المفضلة فوق الشعار
+  function tileHTML(s, heart) {
+    return '<div class="tile' + (S.current && S.current.id === s.id ? ' current' : '') + '"><button class="tile-b" data-sid="' + esc(s.id) + '">' + artHTML(s) + '<b>' + esc(s.name) + '</b></button>' +
+      (heart ? '<button class="tile-fav' + (isFav(s) ? ' on' : '') + '" data-fav="' + esc(s.id) + '" aria-label="أضف ' + esc(s.name) + ' إلى المفضلة">' + svg('heart') + '</button>' : '') + '</div>';
+  }
   // الشعار يظهر فقط إذا كان بدقة كافية؛ وإلا يبقى الاسم الملوّن
   function hydrateLogos(root) {
     Array.prototype.forEach.call(root.querySelectorAll('img[data-src]'), function (img) {
@@ -143,7 +151,7 @@
     var favBase = S.tab === 'favs' && RS.hooks.favBase ? RS.hooks.favBase(S.favs) : S.favs;
     var base = S.tab === 'favs' ? favBase : catList(S.tab);
     if (S.tab !== 'favs' && RS.hooks.base) base = RS.hooks.base(base);
-    $('tab-title').textContent = (RS.hooks.title2 && RS.hooks.title2(S.tab)) || TAB_TITLES[S.tab];
+    $('tab-title').textContent = (RS.hooks.title2 && RS.hooks.title2(S.page)) || TAB_TITLES[S.page];
 
     // الشرائح (محافظات / دول)
     if (S.tab === 'favs' || S.query) { $('chips').innerHTML = ''; }
@@ -177,7 +185,7 @@
     var empty = $('empty');
     if (!list.length) {
       empty.innerHTML = S.tab === 'favs' && !S.query
-        ? svg('heart') + '<b>لا توجد محطات مفضلة بعد</b>اضغط القلب بجانب أي محطة لإضافتها'
+        ? svg('heart') + '<b>لا توجد محطات مفضلة بعد</b>اضغط القلب بجانب أي محطة لتجدها هنا<button class="wide-btn" data-go="stations">تصفّح المحطات</button>'
         : svg('search') + '<b>لا توجد نتائج</b>جرّب اسماً آخر';
       empty.classList.remove('hidden');
     } else empty.classList.add('hidden');
@@ -187,13 +195,10 @@
   }
 
   function renderRecent() {
-    var show = prefs.showRecent && S.tab === 'syria' && !S.query && S.recent.length > 0;
+    var show = prefs.showRecent && S.recent.length > 0;
     $('recent-wrap').classList.toggle('hidden', !show);
     if (!show) return;
-    $('recent').innerHTML = S.recent.map(function (r) {
-      var s = S.byId[r.id] || r;
-      return '<button class="tile" data-sid="' + esc(s.id) + '">' + artHTML(s) + '<b>' + esc(s.name) + '</b></button>';
-    }).join('');
+    $('recent').innerHTML = S.recent.map(function (r) { return tileHTML(S.byId[r.id] || r); }).join('');
     hydrateLogos($('recent'));
   }
   // «الأكثر استماعاً» يُرسم مع القائمة
@@ -248,6 +253,7 @@
       r.classList.toggle('current', id === s.id);
       r.classList.toggle('down', !!S.failed[id]);
     });
+    Array.prototype.forEach.call(document.querySelectorAll('.tile-b'), function (t) { t.parentNode.classList.toggle('current', t.getAttribute('data-sid') === s.id); });
   }
 
   var renderPlayerBase = renderPlayer;
@@ -544,6 +550,34 @@
     clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2400);
   }
 
+  // ---------- التنقّل بين الصفحات ----------
+  // كل تبويب صفحة تحفظ موضع تمريرها. الضغط على التبويب الحالي يعود لأعلاه
+  var pageY = {};
+  function go(page) {
+    var same = page === S.page, sc = $('scroll');
+    if (same) { if (RS.hooks.page) RS.hooks.page(page, true); sc.scrollTop = 0; return; }
+    pageY[S.page] = sc.scrollTop;
+    if (S.query) { S.query = ''; $('q').value = ''; }
+    S.page = page; S.filter = 'الكل';
+    if (page === 'favs') S.tab = 'favs'; else if (S.tab === 'favs') S.tab = 'syria';
+    document.body.setAttribute('data-page', page);
+    Array.prototype.forEach.call(document.querySelectorAll('.tab'), function (t) {
+      var on = t.getAttribute('data-go') === page;
+      t.classList.toggle('active', on);
+      if (on) t.setAttribute('aria-current', 'page'); else t.removeAttribute('aria-current');
+    });
+    if (RS.hooks.page) RS.hooks.page(page, false);
+    renderList();
+    sc.scrollTop = pageY[page] || 0;
+    if (page === 'tv') paintTv();
+  }
+  $('top-search').addEventListener('click', function () { go('stations'); $('q').focus(); });
+  $('np-more').addEventListener('click', function () {
+    var open = $('np-extra').classList.toggle('hidden') === false;
+    this.classList.toggle('open', open); this.setAttribute('aria-expanded', open);
+    if (open) $('np-extra').scrollIntoView({ block: 'end', behavior: prefs.calm ? 'auto' : 'smooth' });
+  });
+
   // ---------- الأحداث ----------
   document.addEventListener('click', function (e) {
     var fav = e.target.closest('[data-fav]');
@@ -558,13 +592,8 @@
     }
     var chip = e.target.closest('[data-group]');
     if (chip) { S.filter = chip.getAttribute('data-group'); renderList(); return; }
-    var tab = e.target.closest('[data-tab]');
-    if (tab) {
-      S.tab = tab.getAttribute('data-tab'); S.filter = 'الكل';
-      Array.prototype.forEach.call(document.querySelectorAll('.tab'), function (t) { t.classList.toggle('active', t === tab); });
-      renderList(); $('scroll').scrollTop = 0;
-      return;
-    }
+    var nav = e.target.closest('[data-go]');
+    if (nav) { go(nav.getAttribute('data-go')); return; }
     var closer = e.target.closest('[data-close]');
     if (closer) { closeSheet(closer.getAttribute('data-close')); return; }
   });
@@ -620,7 +649,7 @@
   function sendCast(cmd) {
     var code = load('castCode', '');
     if (!PROXY) { toast('الوسيط غير مفعّل'); return; }
-    if (!/^\d{10}$/.test(code)) { openSheet('tv-sheet'); toast('اربط التلفاز أولاً'); return; }
+    if (!/^\d{10}$/.test(code)) { closeSheet('sheet'); go('tv'); toast('اربط التلفاز أولاً'); return; }
     if (cmd === 'play' && (!S.current || S.current.once)) return;
     fetch(PROXY + '/cast/' + code, {
       method: 'POST', headers: { 'content-type': 'application/json' },
@@ -636,7 +665,7 @@
   $('cast-code').value = load('castCode', '');
   $('cast-code').addEventListener('input', function () {
     this.value = this.value.replace(/\D/g, '').slice(0, 10);
-    save('castCode', this.value);
+    if (this.value.length === 10) { this.blur(); pairWith(this.value); }
   });
 
   // ---------- التذكيرات: منبّه صباحي أو تنبيه ببرنامج (إشعار Web Push من الوسيط) ----------
@@ -847,6 +876,7 @@
     if (!/^\d{10}$/.test(code)) { toast('رمز غير صالح'); return; }
     save('castCode', code); $('cast-code').value = code;
     save('favBase', null);
+    paintTv();
     if (!PROXY) { toast('الوسيط غير مفعّل'); return; }
     fetch(PROXY + '/cast/' + code + '/pair', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' })
       .then(function (r) { if (!r.ok) throw 0; return r.json(); })
@@ -881,7 +911,7 @@
   }
   function scanStart() {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { toast('الكاميرا غير متاحة هنا. استخدم كاميرا الأيفون العادية أو اكتب الرمز'); return; }
-    closeSheet('tv-sheet'); openSheet('scan');
+    openSheet('scan');
     $('scan-note').textContent = 'جاري تشغيل الكاميرا…';
     Promise.all([loadJsQR(), navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false })]).then(function (r) {
       scanStream = r[1];
@@ -911,18 +941,28 @@
   // ---------- ريموت التلفاز ----------
   var remoteTimer;
   function remoteTick() {
-    if (!$('remote').classList.contains('open')) { clearInterval(remoteTimer); return; }
-    if (!castCodeOk()) { $('tv-now').textContent = 'اكتب رمز الربط أولاً'; return; }
+    if (S.page !== 'tv' || !castCodeOk()) { clearInterval(remoteTimer); return; }
+    if (document.hidden) return;
     fetch(PROXY + '/cast/' + load('castCode', '') + '/state?t=' + Date.now()).then(function (r) { return r.json(); }).then(function (st) {
       var online = st.at && Date.now() - st.at < 30000;
       var s = st.sid && S.byId[st.sid];
       $('tv-now').textContent = online ? (s ? s.name : 'لا محطة') : 'التلفاز غير متصل';
       $('tv-state').textContent = online ? (st.p ? 'يعمل الآن' : 'متوقف') + ' · الصوت ' + st.v + '%' : 'افتح تطبيق راديو سوريا على التلفاز';
+      document.querySelector('[data-rc="toggle"]').innerHTML = svg(online && st.p ? 'pause' : 'play');
     }, function () { /* نبقي القيمة السابقة */ });
   }
-  $('remote-open').addEventListener('click', function () {
-    closeSheet('tv-sheet'); openSheet('remote');
-    remoteTick(); clearInterval(remoteTimer); remoteTimer = setInterval(remoteTick, 3000);
+  // صفحة التلفاز: الربط أولاً، وبعده الريموت والألبوم
+  function paintTv() {
+    var ok = castCodeOk();
+    $('tv-off').classList.toggle('hidden', ok); $('tv-on').classList.toggle('hidden', !ok);
+    clearInterval(remoteTimer);
+    if (ok && S.page === 'tv') { remoteTick(); remoteTimer = setInterval(remoteTick, 3000); }
+    if (RS.hooks.tv) RS.hooks.tv();
+  }
+  $('tv-unlink').addEventListener('click', function () {
+    if (!confirm('إلغاء ربط هذا الجوال بالتلفاز؟ يمكنك الربط من جديد في أي وقت.')) return;
+    save('castCode', ''); save('favBase', null); $('cast-code').value = '';
+    paintTv(); $('scroll').scrollTop = 0;
   });
   Array.prototype.forEach.call(document.querySelectorAll('[data-rc]'), function (b) {
     b.addEventListener('click', function () { sendCast(b.getAttribute('data-rc')); setTimeout(remoteTick, 1500); });
@@ -943,12 +983,10 @@
       .sort(function (a, b) { return stats.s[b] - stats.s[a]; }).slice(0, 5).map(function (id) { return S.byId[id]; });
   }
   function renderTop() {
-    var list = topStations(), show = prefs.showTop && S.tab === 'syria' && !S.query && list.length > 0;
+    var list = topStations(), show = prefs.showTop && list.length > 0;
     $('top-wrap').classList.toggle('hidden', !show);
     if (!show) return;
-    $('top').innerHTML = list.map(function (s) {
-      return '<button class="tile" data-sid="' + esc(s.id) + '">' + artHTML(s) + '<b>' + esc(s.name) + '</b></button>';
-    }).join('');
+    $('top').innerHTML = list.map(function (s) { return tileHTML(s); }).join('');
     hydrateLogos($('top'));
     var total = Object.keys(stats.s).reduce(function (a, k) { return a + stats.s[k]; }, 0);
     $('stat-note').textContent = 'إجمالي استماعك: ' + (total / 3600).toFixed(1) + ' ساعة';
@@ -1095,7 +1133,7 @@
     { title: 'الأقسام', items: [
       { k: 'showRecent', label: 'آخر ما استمعت', sw: true },
       { k: 'showTop', label: 'الأكثر استماعاً', sw: true },
-      { k: 'showChips', label: 'شرائح المحافظات', sw: true },
+      { k: 'showChips', label: 'شرائح الأنواع', sw: true },
       { k: 'showSearch', label: 'شريط البحث', sw: true }
     ] }
   ];
@@ -1195,6 +1233,7 @@
   }, function () { /* لا يوجد فحص بعد */ });
 
   RS.S = S; RS.audio = audio; RS.play = play; RS.stop = stop; RS.toggle = toggle; RS.step = step; RS.toast = toast;
+  RS.go = go; RS.tileHTML = tileHTML;
   RS.openSheet = openSheet; RS.closeSheet = closeSheet; RS.load = load; RS.save = save; RS.esc = esc; RS.svg = svg;
   RS.findStation = findStation; RS.renderList = renderList; RS.renderPlayer = renderPlayer; RS.prefs = prefs;
   RS.PREFS_DEF = PREFS_DEF; RS.PROXY = PROXY; RS.paintIcons = paintIcons; RS.applyPrefs = applyPrefs;

@@ -122,8 +122,8 @@ body.no-mini main { padding-bottom: calc(var(--safe-b) + var(--tabs-h) + 16px); 
   position: relative; overflow: hidden;
   display: flex; align-items: center; justify-content: center;
 }
-.art img { position: absolute; inset: 12%; width: 76%; height: 76%; object-fit: contain; display: none; }
-.art.has-logo img { display: block; }
+.art img { position: absolute; inset: 12%; width: 76%; height: 76%; object-fit: contain; opacity: 0; }  /* opacity وليس display: الصورة المخفية بـdisplay لا يحمّلها loading=lazy أبداً */
+.art.has-logo img { opacity: 1; }
 .art.has-logo .mono { display: none; }
 .mono { text-shadow: 0 1px 6px rgba(0, 0, 0, 0.35); padding: 0 4px; text-align: center; line-height: 1.2; }
 
@@ -523,3 +523,103 @@ body:not(.on-home) .rmd-card { display: none; }
 #alt-bar div { display: flex; gap: 10px; margin-top: 10px; }
 #alt-bar .xbtn { min-height: 44px; }
 #alt-bar .main { flex: 1; background: var(--accent); color: #04120c; }
+
+/* ===== الصفحات: كل تبويب صفحة كاملة ===== */
+body:not([data-page="home"]) .pg-home, body:not([data-page="stations"]) .pg-stations,
+body:not([data-page="stations"]):not([data-page="favs"]) .pg-list,
+body:not([data-page="pods"]) .pg-pods, body:not([data-page="tv"]) .pg-tv { display: none !important; }
+body:not(.on-home) .brand h1, body:not(.on-home) .brand-radio, body[data-page="stations"] #top-search, body[data-page="pods"] #top-search, body[data-page="tv"] #top-search { display: none; }
+body:not(.on-home) .brand p { font-size: 26px; font-weight: 900; color: var(--text); line-height: 1.3; }
+.top-btns { gap: 4px; }
+button:focus-visible, summary:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* الرئيسية: صورة أقصر ليظهر أول صف محطات بلا تمرير */
+.hero-bg { height: 38vh; }
+.home-hero { padding-top: max(48px, calc(38vh - 150px - var(--safe-t) * 0.7)); padding-bottom: 0; }
+.home-hero h2 { font-size: 36px; margin-top: 0; }
+.home-hero .wave-cv { height: 48px; margin: 6px 0 0; }
+.home-hero .hh-ctl { padding: 2px 0 8px; }
+.hh-b.big { width: 68px; height: 68px; font-size: 32px; }
+.hs { margin-top: 18px; }
+.hs .sec-h { padding: 0 20px 10px; font-size: 19px; }
+.hs .fav-head { padding-bottom: 10px; }
+.hs .fav-head .sec-h { padding: 0; }
+.sleep-link { min-height: 32px; }
+.strip { padding: 2px 20px 4px; }
+.tile { position: relative; width: 96px; }
+.tile-b { display: block; width: 100%; }
+.tile .art { width: 96px; height: 96px; }
+.tile b { font-size: 13.5px; }
+.tile.current .art { outline: 2.5px solid var(--accent); outline-offset: 2px; }
+.tile.current b { color: var(--accent); }
+.tile-b:active .art { opacity: 0.75; }
+.tile-fav { position: absolute; top: 0; left: 0; width: 44px; height: 44px; display: flex; align-items: flex-start; justify-content: flex-start; padding: 6px; }
+.tile-fav svg { box-sizing: content-box; width: 17px; height: 17px; padding: 6px; border-radius: 50%; background: rgba(2, 3, 5, 0.72); color: #fff; }
+.tile-fav.on svg { color: var(--red); }
+.art.add { background: rgba(255, 255, 255, 0.05); box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.18); font-size: 34px; color: var(--accent); }
+.cats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 0 20px; }
+.cat { display: flex; align-items: baseline; justify-content: space-between; min-height: 60px; padding: 16px 18px; border-radius: 18px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.09); text-align: start; }
+.cat b { font-size: 17px; font-weight: 800; }
+.cat span { font-size: 13px; color: var(--muted); }
+.cat-syria { grid-column: 1 / -1; background: linear-gradient(to left, rgba(212, 169, 78, 0.2), rgba(212, 169, 78, 0.04)); border-color: var(--gold-soft); }
+.cat:active { background: rgba(255, 255, 255, 0.12); }
+
+/* المحطات والمفضلة */
+.search { height: 48px; }
+.mic { width: 44px; height: 44px; inset-inline-end: 4px; display: flex; align-items: center; justify-content: center; color: var(--muted); }
+.fav-btn { width: 44px; height: 44px; }
+.empty .wide-btn { margin-top: 20px; padding: 13px 28px; }
+
+/* البودكاست */
+.pgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px 12px; padding: 0 20px 22px; }
+.pgrid .tile, .pgrid .tile .art { width: auto; }
+.pgrid .tile .art { height: auto; aspect-ratio: 1; }
+.pgrid .tile b { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.4; }
+.tile small { display: block; font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+[data-pod] .mono, #pod-art .mono { font-size: 14px; padding: 8px; }
+.pods { gap: 0; }
+.pods .row { margin: 0 14px 10px; padding: 12px 14px; border-radius: 16px; background: rgba(255, 255, 255, 0.035); border: 1px solid rgba(255, 255, 255, 0.08); }
+.pods .row.current { border-color: var(--accent); }
+.pods .ep .name { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; font-size: 16px; }
+.pods > .wide-btn { margin: 0 20px; width: calc(100% - 40px); }
+.pg-note { padding: 8px 20px 14px; font-size: 15px; }
+.pod-top:not(.hidden) { display: block; padding: 0 20px 16px; }
+.back-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-size: 15px; font-weight: 700; color: var(--accent); }
+.back-btn svg { width: 20px; height: 20px; }
+.pod-head { display: flex; align-items: center; gap: 16px; }
+.pod-head .art { width: 112px; height: 112px; border-radius: 18px; }
+.pod-head h2 { font-size: 22px; font-weight: 900; line-height: 1.35; }
+.pod-head p { font-size: 14px; margin-bottom: 10px; }
+.pod-head .xbtn { min-height: 44px; padding: 0 22px; font-size: 15px; }
+.pod-head .xbtn[aria-pressed="false"] { background: var(--accent); color: #04120c; }
+.skel { min-height: 74px; }
+.skel i { display: block; height: 14px; width: 80%; border-radius: 7px; background: rgba(255, 255, 255, 0.1); animation: skel 1s ease-in-out infinite alternate; }
+.skel i + i { width: 45%; margin-top: 10px; height: 11px; }
+@keyframes skel { to { opacity: 0.4; } }
+
+/* التلفاز */
+.tv-off:not(.hidden) { display: flex; flex-direction: column; gap: 14px; padding: 24px 24px 0; text-align: center; }
+.tv-ic { align-self: center; width: 96px; height: 96px; border-radius: 28px; font-size: 48px; display: flex; align-items: center; justify-content: center; color: #e7b94f; background: rgba(212, 169, 78, 0.12); border: 1px solid var(--gold-soft); }
+.tv-off h2 { font-size: 24px; font-weight: 900; }
+.tv-off p { font-size: 15px; line-height: 1.7; color: #cbd5e1; }
+.tv-off .lbl { margin-top: 8px; text-align: start; }
+.tv-off .field { text-align: center; font-size: 20px; letter-spacing: 2px; }
+.tv-card { margin: 4px 20px 24px; padding: 20px; border-radius: 24px; text-align: center; background: rgba(255, 255, 255, 0.04); border: 1px solid var(--gold-soft); display: flex; flex-direction: column; align-items: center; }
+.tv-card .np-name { font-size: 24px; margin: 0; }
+.tv-card .np-controls { margin-top: 18px; }
+.tv-vol { display: flex; align-items: center; gap: 22px; margin: 10px 0 14px; color: var(--muted); font-weight: 700; }
+.tv-vol .ctl { background: rgba(255, 255, 255, 0.07); width: 52px; height: 52px; }
+.tv-card .wide-btn { width: 100%; }
+.tv-in { display: flex; flex-direction: column; gap: 12px; padding: 0 20px; font-size: 14px; line-height: 1.7; }
+
+/* المشغّل: أربعة أزرار أساسية، والباقي تحت «المزيد» */
+#sheet .np-actions { gap: 10px; }
+.np-extra:not(.hidden) { width: 100%; margin-top: 14px; }
+.np-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.np-grid .act { max-width: none; }
+.x-rate .star { min-width: 40px; min-height: 44px; }
+#np-more.open { color: var(--accent); background: var(--accent-soft); }
+#sheet .act b { font-size: 12px; }
+
+.top { background: linear-gradient(var(--bg) 86%, rgba(2, 3, 5, 0)); }
+.hh-live:has(span:empty) { visibility: hidden; }

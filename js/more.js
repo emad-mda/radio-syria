@@ -112,8 +112,8 @@
 
   // ---------- بناء الواجهة ----------
   function build() {
-    var acts = document.querySelector('.np-actions');
-    if (acts) acts.parentNode.insertBefore(el('<div id="x-rate" class="x-rate hidden"><span>' + T('تقييمك') + '</span><div class="stars"></div></div>'), acts);
+    var extra = $('np-extra');
+    extra.insertBefore(el('<div id="x-rate" class="x-rate hidden"><span>' + T('تقييمك') + '</span><div class="stars"></div></div>'), extra.firstChild);
     $('x-rate').addEventListener('click', function (e) {
       var b = e.target.closest('[data-star]'); if (!b || !S.current) return;
       var v = +b.getAttribute('data-star'), id = S.current.id;
@@ -161,7 +161,7 @@
       var hit = out.filter(function (s) { return re.test([s.name, s.en, s.genre].join(' ')); });
       return hit.concat(out.filter(function (s) { return hit.indexOf(s) < 0; }));
     };
-    var dh = document.querySelector('#disc-h h2');
+    var dh = $('hn-h');
     if (dh) { var h0 = new Date().getHours(); dh.textContent = h0 >= 5 && h0 < 12 ? 'صباح الخير · محطات لبداية يومك' : (h0 >= 17 || h0 < 2) ? 'مساء الخير · موسيقى لسهرتك' : 'اكتشف محطات جديدة'; }
     var ptk = RS.hooks.tick;
     RS.hooks.tick = function (sec) { if (ptk) ptk(sec); tick(sec); };

@@ -18,7 +18,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/app.css">
 </head>
-<body>
+<body data-page="home">
   <!-- مقدمة التطبيق: تظهر عند كل تشغيل جديد وتُغلق بلمسة -->
   <div id="intro" aria-hidden="true">
     <div class="intro-aura"></div>
@@ -40,6 +40,7 @@
       </div>
     </div>
     <div class="top-btns">
+      <button class="icon-btn" id="top-search" aria-label="بحث"><span data-icon="search"></span></button>
       <button class="icon-btn" id="prefs-btn" aria-label="الإعدادات"><span data-icon="gear"></span></button>
     </div>
   </header>
@@ -51,7 +52,7 @@
   </div>
 
   <main id="scroll">
-    <section class="home-hero" id="home-hero">
+    <section class="home-hero pg-home" id="home-hero">
       <div class="hh-live" id="hh-live"><i></i><span id="hh-live-t"></span></div>
       <h2 id="hh-name">اختر محطة</h2>
       <p class="hh-sub" id="hh-sub"></p>
@@ -65,30 +66,70 @@
       </div>
     </section>
 
-    <section class="home-favs hidden" id="home-favs">
-      <div class="fav-head"><h2 class="sec-h">محطاتك المفضلة</h2><i class="gline"></i><button class="sleep-link" id="hf-sleep"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a8.5 8.5 0 1 0 11.1 11.1z"/></svg><span id="hf-sleep-t">مؤقت النوم</span></button></div>
-      <div class="list" id="hf-list"></div>
+    <!-- الرئيسية: صفوف أفقية للاختيار السريع -->
+    <section class="hs pg-home" id="home-favs">
+      <div class="fav-head"><h2 class="sec-h" id="hf-h">محطاتك المفضلة</h2><i class="gline"></i><button class="sleep-link" id="hf-sleep"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a8.5 8.5 0 1 0 11.1 11.1z"/></svg><span id="hf-sleep-t">مؤقت النوم</span></button></div>
+      <div class="strip" id="hf-list"></div>
     </section>
+    <section class="hs pg-home" id="home-now"><h2 class="sec-h" id="hn-h">اكتشف محطات جديدة</h2><div class="strip" id="hn-list"></div></section>
+    <section class="hs pg-home hidden" id="recent-wrap"><h2 class="sec-h">استمعت مؤخراً</h2><div class="strip" id="recent"></div></section>
+    <section class="hs pg-home hidden" id="top-wrap"><h2 class="sec-h">الأكثر استماعاً</h2><div class="strip" id="top"></div></section>
+    <section class="hs pg-home"><h2 class="sec-h">تصفّح المحطات</h2><div class="cats" id="home-cats"></div></section>
+    <section class="hs pg-home"><div class="fav-head"><h2 class="sec-h">بودكاست</h2><i class="gline"></i><button class="sleep-link" data-go="pods">الكل</button></div><div class="strip pod-strip" id="home-pods"></div></section>
 
-    <label class="search">
+    <!-- المحطات والمفضلة -->
+    <label class="search pg-stations">
       <span data-icon="search"></span>
       <input id="q" type="search" placeholder="ابحث عن محطة أو مدينة…" autocomplete="off" enterkeyhint="search">
     </label>
+    <div class="chips pg-list" id="chips"></div>
+    <div class="list pg-list" id="list"></div>
+    <div class="empty hidden pg-list" id="empty"></div>
 
-    <section class="recent hidden" id="top-wrap">
-      <h2>الأكثر استماعاً</h2>
-      <div class="strip" id="top"></div>
+    <!-- البودكاست -->
+    <section class="pg-pods" id="page-pods">
+      <label class="search" id="pod-search"><span data-icon="search"></span><input id="pod-q" type="search" placeholder="ابحث عن بودكاست…" autocomplete="off" enterkeyhint="search"></label>
+      <div class="pod-top hidden" id="pod-top">
+        <button class="back-btn" id="pod-back"><span data-icon="back"></span>كل البرامج</button>
+        <div class="pod-head"><div id="pod-art"></div><div class="meta"><h2 id="pod-h"></h2><p class="muted" id="pod-by"></p><button class="xbtn" id="pod-sub">اشتراك</button></div></div>
+      </div>
+      <p class="muted pg-note hidden" id="pod-note"></p>
+      <div class="pods" id="pods"></div>
     </section>
 
-    <section class="recent hidden" id="recent-wrap">
-      <h2>استمعت مؤخراً</h2>
-      <div class="strip" id="recent"></div>
+    <!-- التلفاز: قبل الربط خطوة واحدة، وبعده الريموت والألبوم -->
+    <section class="pg-tv" id="page-tv">
+      <div class="tv-off" id="tv-off">
+        <span class="tv-ic" data-icon="tv"></span>
+        <h2>اربط تلفازك</h2>
+        <p>مرة واحدة فقط، وبعدها ترسل المحطات للشاشة وتتحكم بها من هنا.</p>
+        <button class="wide-btn" id="scan-btn">امسح رمز QR من الشاشة</button>
+        <label class="lbl">أو اكتب الرمز<input id="cast-code" class="field" inputmode="numeric" maxlength="10" placeholder="10 أرقام" autocomplete="off"></label>
+        <p class="muted">الرمز على التلفاز: زر «ربط الأيفون» أسفل الشاشة.</p>
+      </div>
+      <div class="hidden" id="tv-on">
+        <div class="tv-card" id="remote">
+          <div class="np-name" id="tv-now">…</div>
+          <p class="muted" id="tv-state">جاري الاتصال بالتلفاز…</p>
+          <div class="np-controls">
+            <button class="ctl" data-rc="prev" aria-label="السابقة"><span class="mirror" data-icon="prev"></span></button>
+            <button class="ctl big" data-rc="toggle" aria-label="تشغيل/إيقاف"><span data-icon="play"></span></button>
+            <button class="ctl" data-rc="next" aria-label="التالية"><span class="mirror" data-icon="next"></span></button>
+          </div>
+          <div class="tv-vol"><button class="ctl" data-rc="voldown" aria-label="خفض الصوت"><b>−</b></button><span>الصوت</span><button class="ctl" data-rc="volup" aria-label="رفع الصوت"><b>+</b></button></div>
+          <button class="wide-btn ghost" id="cast-stop">إيقاف البث على التلفاز</button>
+        </div>
+        <h2 class="sec-h">ألبوم شاشة التوقف</h2>
+        <div class="tv-in">
+          <p class="muted" id="alb-note"></p>
+          <div class="alb" id="alb"></div>
+          <input type="file" id="alb-file" accept="image/*" multiple hidden>
+          <button class="wide-btn" id="alb-add">أضف صوراً</button>
+          <p class="muted small">تُحفظ الصور على الوسيط الخاص بالتطبيق، ويراها كل من يملك رمز الربط.</p>
+          <button class="wide-btn ghost" id="tv-unlink">إلغاء الربط أو تغيير التلفاز</button>
+        </div>
+      </div>
     </section>
-
-    <div class="disc-row" id="disc-h"><h2 class="sec-h">اكتشف محطات جديدة</h2><button class="disc-s" id="disc-search" aria-label="بحث"><span data-icon="search"></span></button></div>
-    <div class="chips" id="chips"></div>
-    <div class="list" id="list"></div>
-    <div class="empty hidden" id="empty"></div>
   </main>
 
   <!-- المشغل المصغّر -->
@@ -102,12 +143,12 @@
     <button class="mini-play" id="mini-play" aria-label="تشغيل/إيقاف"><span data-icon="play"></span></button>
   </div>
 
-  <nav class="tabs">
-    <button class="tab active" data-tab="syria"><span data-icon="radio"></span><b>الرئيسية</b></button>
-    <button class="tab" data-tab="favs"><span data-icon="heart"></span><b>المفضلة</b></button>
-    <button class="tab" id="tab-pods"><span data-icon="mic"></span><b>بودكاست</b></button>
-    <button class="tab" id="tab-tv"><span data-icon="tv"></span><b>التلفاز</b></button>
-    <button class="tab" id="tab-prefs"><span data-icon="gear"></span><b>الإعدادات</b></button>
+  <nav class="tabs" aria-label="الأقسام">
+    <button class="tab active" data-go="home" aria-current="page"><span data-icon="home"></span><b>الرئيسية</b></button>
+    <button class="tab" data-go="stations"><span data-icon="radio"></span><b>المحطات</b></button>
+    <button class="tab" data-go="pods" id="tab-pods"><span data-icon="mic"></span><b>بودكاست</b></button>
+    <button class="tab" data-go="favs"><span data-icon="heart"></span><b>المفضلة</b></button>
+    <button class="tab" data-go="tv" id="tab-tv"><span data-icon="tv"></span><b>التلفاز</b></button>
   </nav>
 
   <!-- شاشة التشغيل الكاملة -->
@@ -137,8 +178,13 @@
         <button class="act" id="np-fav"><span data-icon="heart"></span><b>مفضلة</b></button>
         <button class="act" id="np-sleep"><span data-icon="timer"></span><b id="np-sleep-label">مؤقت النوم</b></button>
         <button class="act" id="np-cast"><span data-icon="tv"></span><b>على التلفاز</b></button>
-        <button class="act" id="np-rec"><span data-icon="rec"></span><b>تسجيل</b></button>
-        <button class="act hidden" id="np-airplay"><span data-icon="airplay"></span><b>AirPlay</b></button>
+        <button class="act" id="np-more" aria-expanded="false" aria-controls="np-extra"><span data-icon="more"></span><b>المزيد</b></button>
+      </div>
+      <div class="np-extra hidden" id="np-extra">
+        <div class="np-grid" id="np-grid">
+          <button class="act" id="np-rec"><span data-icon="rec"></span><b>تسجيل</b></button>
+          <button class="act hidden" id="np-airplay"><span data-icon="airplay"></span><b>AirPlay</b></button>
+        </div>
       </div>
       <button class="song-save hidden" id="rec-save"><span data-icon="heart"></span><b>حفظ التسجيل</b></button>
       <p class="np-quality" id="np-quality"></p>
@@ -243,64 +289,10 @@
     </div>
   </div>
 
-  <!-- البودكاست -->
-  <div class="sheet" id="pod-sheet" aria-hidden="true">
-    <div class="sheet-bg" data-close="pod-sheet"></div>
-    <div class="sheet-body about-body">
-      <button class="grab" data-close="pod-sheet" aria-label="إغلاق"><span data-icon="chevron"></span></button>
-      <h2 id="pod-h">بودكاست</h2>
-      <div class="pod-top hidden" id="pod-top"><button class="xbtn" id="pod-back">كل البرامج</button><button class="xbtn" id="pod-sub">اشتراك</button></div>
-      <label class="search" id="pod-search"><span data-icon="search"></span><input id="pod-q" type="search" placeholder="ابحث عن بودكاست…" autocomplete="off" enterkeyhint="search"></label>
-      <p class="muted small hidden" id="pod-note"></p>
-      <div class="pods" id="pods"></div>
-    </div>
-  </div>
-
-  <!-- التلفاز: الربط والريموت -->
-  <div class="sheet" id="tv-sheet" aria-hidden="true">
-    <div class="sheet-bg" data-close="tv-sheet"></div>
-    <div class="sheet-body about-body">
-      <button class="grab" data-close="tv-sheet" aria-label="إغلاق"><span data-icon="chevron"></span></button>
-      <h2>التلفاز</h2>
-      <p class="muted small">اربط الأيفون بتطبيق الشاشة مرة واحدة، ثم تحكّم بالتلفاز وأرسل له المحطات.</p>
-      <button class="wide-btn" id="scan-btn">مسح رمز QR من التلفاز</button>
-      <input id="cast-code" class="field" inputmode="numeric" maxlength="10" placeholder="أو اكتب رمز الربط (10 أرقام)" autocomplete="off">
-      <button class="wide-btn ghost" id="remote-open">ريموت التلفاز</button>
-      <button class="wide-btn ghost" id="cast-stop">إيقاف البث على التلفاز</button>
-      <h3>ألبوم شاشة التوقف</h3>
-      <p class="muted small">صورك تظهر على التلفاز وقت التوقف. تُحفظ على الوسيط الخاص بالتطبيق، ويراها كل من يملك رمز الربط.</p>
-      <input type="file" id="alb-file" accept="image/*" multiple hidden>
-      <button class="wide-btn" id="alb-add">أضف صوراً</button>
-      <p class="muted small" id="alb-note"></p>
-      <div class="alb" id="alb"></div>
-      <p class="muted small">الرمز يظهر على التلفاز من: الإعدادات ← ربط الأيفون، أو من زر «ربط الأيفون» أسفل الشاشة.</p>
-    </div>
-  </div>
-
   <div id="alarm-ring" class="hidden">
     <b id="ring-title">صباح الخير ☀️</b>
     <button class="wide-btn" id="alarm-play">تشغيل</button>
     <button class="wide-btn ghost" id="alarm-dismiss">إغلاق</button>
-  </div>
-
-  <!-- ريموت التلفاز -->
-  <div class="sheet" id="remote" aria-hidden="true">
-    <div class="sheet-bg" data-close="remote"></div>
-    <div class="sheet-body about-body">
-      <button class="grab" data-close="remote" aria-label="إغلاق"><span data-icon="chevron"></span></button>
-      <h2>ريموت التلفاز</h2>
-      <div class="np-name" id="tv-now">…</div>
-      <p class="muted small" id="tv-state"></p>
-      <div class="np-controls">
-        <button class="ctl" data-rc="prev" aria-label="السابقة"><span class="mirror" data-icon="prev"></span></button>
-        <button class="ctl big" data-rc="toggle" aria-label="تشغيل/إيقاف"><span data-icon="play"></span></button>
-        <button class="ctl" data-rc="next" aria-label="التالية"><span class="mirror" data-icon="next"></span></button>
-      </div>
-      <div class="np-controls">
-        <button class="ctl" data-rc="voldown" aria-label="خفض الصوت"><b>−</b></button>
-        <button class="ctl" data-rc="volup" aria-label="رفع الصوت"><b>+</b></button>
-      </div>
-    </div>
   </div>
 
   <!-- مسح رمز الربط من شاشة التلفاز -->
