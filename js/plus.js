@@ -157,7 +157,7 @@
   H.station = function (id) { return id === 'adhan' ? R.ADHAN : eps.filter(function (e) { return e.id === id; })[0]; };
   H.podFav = function (s) { return isSub(s.show); };
   H.toggleSub = function (id) { if (id) toggleSub(id); };
-  H.leave = function (st) { savePos(st); };
+  H.leave = function (st) { if (pos[st.id] !== -1) savePos(st); };   // لا نمحو علامة «سمعتها» عند الانتقال للتالية
   function neighbour(d) { var i = S.current ? eps.map(function (e) { return e.id; }).indexOf(S.current.id) : -1; return i < 0 ? null : eps[i + d]; }
   H.step = function (d) { var n = neighbour(d); if (n) RS.play(n); else RS.toast(d > 0 ? 'هذه آخر حلقة' : 'هذه أول حلقة'); };
   H.ended = function (st) {
