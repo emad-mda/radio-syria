@@ -41,7 +41,10 @@
     } catch (e) { /* ignore */ }
     return null;
   }
+  RS.season = function () { return (M.season || M.preview) ? season() : null; };
+  RS.rate = { get: function () { return M.rate; }, set: function (v) { M.rate = v; ms(); } };
   function applySeason() {
+    if (RS.hooks.season) setTimeout(RS.hooks.season, 0);
     var old = $('x-season'); if (old) old.remove();
     document.body.classList.remove('season-ramadan', 'season-eid');
     var s = (M.season || M.preview) ? season() : null; if (!s) return;
@@ -83,7 +86,7 @@
 
   // ---------- الإحصائيات ----------
   function tick(sec) {
-    if (S.state !== 'playing' || !S.current) return;
+    if (S.state !== 'playing' || !S.current || S.current.pod) return;
     var dt = sec || 15;
     M.stat[S.current.id] = (M.stat[S.current.id] || 0) + dt;
     M.hours[new Date().getHours()] += dt;
@@ -117,18 +120,9 @@
       if (M.rate[id] === v) delete M.rate[id]; else M.rate[id] = v;
       ms(); paintRate(); RS.renderList();
     });
-    var tb = $('tools-sheet');
-    if (tb) {
-      var body = tb.querySelector('.sheet-body');
-      body.appendChild(el('<h3>' + T('ثيم المناسبات') + '</h3>'));
-      body.appendChild(el('<div class="pref"><span>رمضان والأعياد (ألوان وتهنئة)</span><button type="button" class="switch" id="x-season-on" role="switch"><i></i></button></div>'));
-      body.appendChild(el('<div class="pref"><span>معاينة الثيم</span><div class="seg" id="x-prev"><button type="button" data-p="">إيقاف</button><button type="button" data-p="ramadan">رمضان</button><button type="button" data-p="eid">عيد</button></div></div>'));
-      $('x-prev').addEventListener('click', function (e) { var b = e.target.closest('[data-p]'); if (!b) return; M.preview = b.getAttribute('data-p'); ms(); applySeason(); paintSeasonSwitch(); });
-      body.appendChild(el('<button class="wide-btn ghost" id="x-stat-open">' + T('إحصائيات الاستماع') + '</button>'));
-      $('x-season-on').addEventListener('click', function () { M.season = !M.season; ms(); paintSeasonSwitch(); applySeason(); });
-      $('x-stat-open').addEventListener('click', function () { RS.closeSheet('tools-sheet'); renderStats(); RS.openSheet('stat-sheet'); });
-      var obs = new MutationObserver(paintSeasonSwitch); obs.observe(tb, { attributes: true, attributeFilter: ['class', 'aria-hidden'] });
-    }
+    $('x-prev').addEventListener('click', function (e) { var b = e.target.closest('[data-p]'); if (!b) return; M.preview = b.getAttribute('data-p'); ms(); applySeason(); paintSeasonSwitch(); });
+    $('x-season-on').addEventListener('click', function () { M.season = !M.season; ms(); paintSeasonSwitch(); applySeason(); });
+    $('x-stat-open').addEventListener('click', function () { RS.closeSheet('prefs-sheet'); renderStats(); RS.openSheet('stat-sheet'); });
     var sh = '<div class="sheet" id="stat-sheet" aria-hidden="true"><div class="sheet-bg" data-close="stat-sheet"></div><div class="sheet-body about-body">' +
       '<button class="grab" data-close="stat-sheet" aria-label="إغلاق">' + RS.svg('chevron') + '</button><h2>' + T('إحصائيات الاستماع') + '</h2><div id="x-stat-body"></div></div></div>';
     document.body.appendChild(el(sh));

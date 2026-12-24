@@ -41,7 +41,6 @@
     </div>
     <div class="top-btns">
       <button class="icon-btn" id="prefs-btn" aria-label="الإعدادات"><span data-icon="gear"></span></button>
-      <button class="icon-btn" id="about-btn" aria-label="حول التطبيق والمزيد"><span data-icon="info"></span></button>
     </div>
   </header>
 
@@ -106,6 +105,7 @@
   <nav class="tabs">
     <button class="tab active" data-tab="syria"><span data-icon="radio"></span><b>الرئيسية</b></button>
     <button class="tab" data-tab="favs"><span data-icon="heart"></span><b>المفضلة</b></button>
+    <button class="tab" id="tab-pods"><span data-icon="mic"></span><b>بودكاست</b></button>
     <button class="tab" id="tab-tv"><span data-icon="tv"></span><b>التلفاز</b></button>
     <button class="tab" id="tab-prefs"><span data-icon="gear"></span><b>الإعدادات</b></button>
   </nav>
@@ -123,6 +123,10 @@
       <button class="song-save hidden" id="np-song-save"><span data-icon="heart"></span><b>احفظ الأغنية</b></button>
       <div class="np-state"><div class="eq"><i></i><i></i><i></i><i></i><i></i><i></i></div><span id="np-status"></span></div>
 
+      <div class="np-seek hidden" id="np-seek">
+        <input type="range" id="np-range" min="0" max="1000" value="0" aria-label="موضع الحلقة">
+        <div class="np-seek-row"><span id="np-cur">0:00</span><button id="np-back" aria-label="رجوع 15 ثانية">−15</button><button id="np-rate" aria-label="السرعة">1×</button><button id="np-fwd" aria-label="تقديم 30 ثانية">+30</button><span id="np-dur">0:00</span></div>
+      </div>
       <div class="np-controls">
         <button class="ctl" id="np-prev" aria-label="السابقة"><span class="mirror" data-icon="prev"></span></button>
         <button class="ctl big" id="np-play" aria-label="تشغيل/إيقاف"><span data-icon="play"></span></button>
@@ -141,15 +145,114 @@
     </div>
   </div>
 
-  <!-- الإعدادات: المظهر والأقسام -->
+  <!-- الإعدادات: شاشة واحدة، كل قسم يُفتح باللمس -->
   <div class="sheet" id="prefs-sheet" aria-hidden="true">
     <div class="sheet-bg" data-close="prefs-sheet"></div>
     <div class="sheet-body about-body">
       <button class="grab" data-close="prefs-sheet" aria-label="إغلاق"><span data-icon="chevron"></span></button>
       <h2>الإعدادات</h2>
-      <div id="prefs" class="prefs"></div>
-      <button class="wide-btn ghost" id="prefs-more">التذكيرات والأغاني والمزيد</button>
-      <button class="wide-btn ghost" id="prefs-reset">استعادة الإعدادات الافتراضية</button>
+
+      <details class="grp" id="grp-look"><summary>المظهر والأقسام</summary>
+        <div id="prefs" class="prefs"></div>
+        <button class="wide-btn ghost" id="prefs-reset">استعادة الإعدادات الافتراضية</button>
+      </details>
+
+      <details class="grp" id="grp-ramadan"><summary>رمضان والأعياد</summary>
+        <div class="pref"><span>رمضان والأعياد (ألوان وتهنئة)</span><button type="button" class="switch" id="x-season-on" role="switch"><i></i></button></div>
+        <div class="pref"><span>معاينة الآن</span><div class="seg" id="x-prev"><button type="button" data-p="">إيقاف</button><button type="button" data-p="ramadan">رمضان</button><button type="button" data-p="eid">عيد</button></div></div>
+        <label class="lbl">مدينة المواقيت<select id="rmd-city" class="xsel"></select></label>
+        <div class="pref"><span>أذان المغرب والتطبيق مفتوح</span><button type="button" class="switch" id="rmd-adhan" role="switch"><i></i></button></div>
+        <div class="pref"><span>إشعار عند الإفطار</span><button type="button" class="switch" id="rmd-push-iftar" role="switch"><i></i></button></div>
+        <div class="pref"><span>إشعار للسحور (قبل الإمساك بـ45 دقيقة)</span><button type="button" class="switch" id="rmd-push-imsak" role="switch"><i></i></button></div>
+        <p class="muted small">المواقيت حسابية وقد تختلف دقائق عن تقويم مدينتك. الإشعارات تعمل في رمضان فقط، وعند تفعيلها يُحفظ موقع المدينة المختارة على الوسيط.</p>
+      </details>
+
+      <details class="grp" id="grp-sync"><summary>المزامنة بين الجوالات</summary>
+        <p class="muted small">تُزامَن المفضلة والقوائم والتقييمات واشتراكات البودكاست بين جوالين أو أكثر، بلا تلفاز.</p>
+        <div id="sync-off">
+          <button class="wide-btn" id="sync-new">أنشئ رمز مزامنة</button>
+          <input id="sync-code" class="field" inputmode="numeric" maxlength="10" placeholder="أو اكتب رمز الجوال الآخر (10 أرقام)" autocomplete="off">
+          <button class="wide-btn ghost" id="sync-join">انضم بالرمز</button>
+        </div>
+        <div id="sync-on" class="hidden">
+          <div class="sync-qr" id="sync-qr"></div>
+          <div class="sync-num" id="sync-num"></div>
+          <p class="muted small">في الجوال الآخر: الإعدادات ← المزامنة، واكتب هذا الرمز. إذا كان التطبيق مثبتاً على الشاشة الرئيسية فاكتب الرمز بدل مسحه، لأن المسح يفتح Safari.</p>
+          <button class="wide-btn ghost" id="sync-now">زامن الآن</button>
+          <button class="wide-btn ghost" id="sync-leave">إيقاف المزامنة على هذا الجوال</button>
+        </div>
+      </details>
+
+      <details class="grp" id="grp-remind"><summary>التذكيرات</summary>
+        <div id="reminders" class="songs"></div>
+        <div class="alarm-row">
+          <input type="time" id="alarm-time" class="field" value="07:00">
+          <select id="alarm-station" class="field"></select>
+        </div>
+        <input id="alarm-label" class="field" placeholder="اسم التذكير (مثل: برنامج المساء)" maxlength="40">
+        <div class="days" id="alarm-days"></div>
+        <button class="wide-btn" id="alarm-save">إضافة تذكير</button>
+        <p class="muted small" id="alarm-note">يحتاج التطبيق مثبتاً على الشاشة الرئيسية وسماح الإشعارات.</p>
+      </details>
+
+      <details class="grp" id="grp-auto"><summary>تشغيل حسب الوقت</summary>
+        <h3>محطة كل فترة من اليوم</h3>
+        <p class="muted small">تظهر جاهزة للتشغيل عند فتح التطبيق، وتُشغَّل تلقائياً على التلفاز (يلزم رمز الربط).</p>
+        <div class="slots">
+          <label>صباحاً (5–12)<select id="slot-m" class="field"></select></label>
+          <label>ظهراً (12–18)<select id="slot-a" class="field"></select></label>
+          <label>مساءً (18–24)<select id="slot-e" class="field"></select></label>
+          <label>ليلاً (0–5)<select id="slot-n" class="field"></select></label>
+        </div>
+        <h3>أخبار كل ساعة</h3>
+        <div class="pref"><span>شغّل المحطة في أول كل ساعة</span><button type="button" class="switch" id="x-news-on" role="switch"><i></i></button></div>
+        <select id="x-news-st" class="xsel"></select>
+        <p class="muted small">يعمل ما دام التطبيق مفتوحاً أو يشغّل بثاً في الخلفية. للتنبيه وهو مغلق استعمل «التذكيرات».</p>
+      </details>
+
+      <details class="grp" id="grp-songs"><summary>الأغاني والإحصائيات</summary>
+        <h3>أغاني محفوظة</h3>
+        <div id="songs" class="songs"></div>
+        <button class="wide-btn ghost" id="x-hist-open">سجل الأغاني</button>
+        <button class="wide-btn ghost" id="x-stat-open">إحصائيات الاستماع</button>
+        <p class="muted small" id="stat-note"></p>
+        <button class="wide-btn ghost" id="clear-btn">مسح «استمعت مؤخراً»</button>
+      </details>
+
+      <details class="grp" id="grp-data"><summary>المحطات والبيانات</summary>
+        <button class="wide-btn ghost" id="refresh-btn">تحديث دليل المحطات</button>
+        <button class="wide-btn ghost" id="x-health-open">صحة المحطات</button>
+        <p class="muted small" id="x-usage"></p>
+        <p id="hidden-note" class="muted small"></p>
+      </details>
+
+      <details class="grp" id="grp-backup"><summary>اللغة والنسخ الاحتياطي</summary>
+        <div class="pref"><span>اللغة</span><div class="seg" id="x-lang"><button type="button" data-l="ar">عربي</button><button type="button" data-l="en">EN</button><button type="button" data-l="de">DE</button></div></div>
+        <p class="muted small">ترجمة الواجهة الرئيسية فقط، وتُطبَّق بعد إعادة التشغيل.</p>
+        <button class="wide-btn ghost" id="x-bk-out">تصدير نسخة احتياطية</button>
+        <button class="wide-btn ghost" id="x-bk-in">استيراد نسخة</button>
+        <input type="file" id="x-bk-file" accept="application/json,.json" hidden>
+        <p class="muted small">تحفظ المفضلة والقوائم والإعدادات في ملف، وتفيد عند تغيير الجوال أو الفصل بين Safari والتطبيق المثبّت.</p>
+      </details>
+
+      <details class="grp" id="grp-about"><summary>حول التطبيق</summary>
+        <p>إذاعات سورية وعربية مباشرة. المحطات الإضافية من دليل Radio Browser المفتوح وتُحدَّث تلقائياً.</p>
+        <h3>اختصار Siri</h3><p class="muted small">أنشئ في تطبيق «الاختصارات» إجراء «فتح عناوين URL» برابط المحطة (زر «مشاركة» في شاشة التشغيل)، ثم قل: «يا Siri، شغّل …».</p>
+        <p class="muted small">النسخة 3.0 · نسخة الأيفون من تطبيق شاشة LG</p>
+      </details>
+    </div>
+  </div>
+
+  <!-- البودكاست -->
+  <div class="sheet" id="pod-sheet" aria-hidden="true">
+    <div class="sheet-bg" data-close="pod-sheet"></div>
+    <div class="sheet-body about-body">
+      <button class="grab" data-close="pod-sheet" aria-label="إغلاق"><span data-icon="chevron"></span></button>
+      <h2 id="pod-h">بودكاست</h2>
+      <div class="pod-top hidden" id="pod-top"><button class="xbtn" id="pod-back">كل البرامج</button><button class="xbtn" id="pod-sub">اشتراك</button></div>
+      <label class="search" id="pod-search"><span data-icon="search"></span><input id="pod-q" type="search" placeholder="ابحث عن بودكاست…" autocomplete="off" enterkeyhint="search"></label>
+      <p class="muted small hidden" id="pod-note"></p>
+      <div class="pods" id="pods"></div>
     </div>
   </div>
 
@@ -164,46 +267,13 @@
       <input id="cast-code" class="field" inputmode="numeric" maxlength="10" placeholder="أو اكتب رمز الربط (10 أرقام)" autocomplete="off">
       <button class="wide-btn ghost" id="remote-open">ريموت التلفاز</button>
       <button class="wide-btn ghost" id="cast-stop">إيقاف البث على التلفاز</button>
+      <h3>ألبوم شاشة التوقف</h3>
+      <p class="muted small">صورك تظهر على التلفاز وقت التوقف. تُحفظ على الوسيط الخاص بالتطبيق، ويراها كل من يملك رمز الربط.</p>
+      <input type="file" id="alb-file" accept="image/*" multiple hidden>
+      <button class="wide-btn" id="alb-add">أضف صوراً</button>
+      <p class="muted small" id="alb-note"></p>
+      <div class="alb" id="alb"></div>
       <p class="muted small">الرمز يظهر على التلفاز من: الإعدادات ← ربط الأيفون، أو من زر «ربط الأيفون» أسفل الشاشة.</p>
-    </div>
-  </div>
-
-  <!-- حول -->
-  <div class="sheet" id="about" aria-hidden="true">
-    <div class="sheet-bg" data-close="about"></div>
-    <div class="sheet-body about-body">
-      <button class="grab" data-close="about" aria-label="إغلاق"><span data-icon="chevron"></span></button>
-      <h2>المزيد</h2>
-      <p>إذاعات سورية وعربية مباشرة. المحطات الإضافية من دليل Radio Browser المفتوح وتُحدَّث تلقائياً.</p>
-      <p id="hidden-note" class="muted"></p>
-
-      <h3>أغاني محفوظة</h3>
-      <div id="songs" class="songs"></div>
-
-      <h3>محطة كل فترة من اليوم</h3>
-      <p class="muted small">تظهر جاهزة للتشغيل عند فتح التطبيق، وتُشغَّل تلقائياً على التلفاز (يلزم رمز الربط).</p>
-      <div class="slots">
-        <label>صباحاً (5–12)<select id="slot-m" class="field"></select></label>
-        <label>ظهراً (12–18)<select id="slot-a" class="field"></select></label>
-        <label>مساءً (18–24)<select id="slot-e" class="field"></select></label>
-        <label>ليلاً (0–5)<select id="slot-n" class="field"></select></label>
-      </div>
-
-      <h3>التذكيرات</h3>
-      <div id="reminders" class="songs"></div>
-      <div class="alarm-row">
-        <input type="time" id="alarm-time" class="field" value="07:00">
-        <select id="alarm-station" class="field"></select>
-      </div>
-      <input id="alarm-label" class="field" placeholder="اسم التذكير (مثل: برنامج المساء)" maxlength="40">
-      <div class="days" id="alarm-days"></div>
-      <button class="wide-btn" id="alarm-save">إضافة تذكير</button>
-      <p class="muted small" id="alarm-note">يحتاج التطبيق مثبتاً على الشاشة الرئيسية وسماح الإشعارات.</p>
-
-      <p class="muted small" id="stat-note"></p>
-      <button class="wide-btn" id="refresh-btn">تحديث دليل المحطات</button>
-      <button class="wide-btn ghost" id="clear-btn">مسح «استمعت مؤخراً»</button>
-      <p class="muted small">النسخة 2.2 · نسخة الأيفون من تطبيق شاشة LG</p>
     </div>
   </div>
 
@@ -251,15 +321,25 @@
     <button class="wide-btn" id="pair-ok-close">تمام</button>
   </div>
 
+  <!-- انقطع البث: محطة مشابهة -->
+  <div id="alt-bar" class="hidden" role="alert">
+    <p id="alt-text"></p>
+    <div><button class="xbtn main" id="alt-play"></button><button class="xbtn" id="alt-close">إغلاق</button></div>
+  </div>
+
   <div id="toast"></div>
   <audio id="audio" x-webkit-airplay="allow" playsinline preload="none"></audio>
 
   <script src="js/stations.js"></script>
   <script src="js/proxy.js"></script>
   <script src="js/logos.js"></script>
+  <script src="js/adhan.min.js"></script>
+  <script src="js/core.js"></script>
+  <script src="js/podcasts.js"></script>
   <script src="js/app.js"></script>
   <script src="js/extras.js"></script>
   <script src="js/more.js"></script>
+  <script src="js/plus.js"></script>
   <script src="js/wave.js"></script>
 </body>
 </html>

@@ -98,6 +98,7 @@
   // ---------- القوائم المخصصة وترتيب المفضلة ----------
   var lists = load('lists', {});            // { اسم: [id, ...] }
   var listSel = '', editMode = false;
+  RS.lists = { get: function () { return lists; }, set: function (v) { lists = v; if (!lists[listSel]) listSel = ''; save('lists', lists); } };
   function saveLists() { save('lists', lists); }
   RS.hooks.favBase = function (favs) {
     if (!listSel || !lists[listSel]) return favs;
@@ -173,7 +174,7 @@
   function shareUrl(s) { return location.origin + location.pathname + '?st=' + encodeURIComponent(s.id) + '&play=1'; }
   function shareStation() {
     var s = S.current; if (!s) return;
-    var url = shareUrl(s), data = { title: s.name, text: 'استمع إلى ' + s.name + ' على راديو سوريا', url: url };
+    var url = s.pod ? s.urls[0] : shareUrl(s), data = { title: s.name, text: 'استمع إلى ' + s.name + ' على راديو سوريا', url: url };
     if (navigator.share) { navigator.share(data).catch(function () { /* ألغى المستخدم */ }); return; }
     if (navigator.clipboard) navigator.clipboard.writeText(url).then(function () { RS.toast('نُسخ الرابط'); }, function () { prompt('الرابط', url); });
     else prompt('الرابط', url);
@@ -286,32 +287,12 @@
       '<button class="act" id="x-list">' + I.list + '<b>قائمة</b></button>' +
       '<button class="act" id="x-car">' + I.car + '<b>سيارة</b></button></div>');
     $('np-quality').parentNode.insertBefore(row, $('np-quality'));
-    // زر الأدوات في صفحة الإعدادات
-    var pm = $('prefs-more'), tb = el('<button class="wide-btn ghost" id="x-tools">أدوات إضافية: سجل الأغاني، النسخ الاحتياطي، اللغة…</button>');
-    pm.parentNode.insertBefore(tb, pm);
     // ميكروفون البحث
     if (SR) {
       var mic = el('<button type="button" class="mic" id="x-mic" aria-label="بحث صوتي">🎤</button>');
       $('q').parentNode.appendChild(mic); mic.addEventListener('click', voiceSearch);
     }
     // الشاشات
-    sheet('tools-sheet', 'أدوات إضافية',
-      '<div class="pref"><span>اللغة</span><div class="seg" id="x-lang"><button type="button" data-l="ar">عربي</button><button type="button" data-l="en">EN</button><button type="button" data-l="de">DE</button></div></div>' +
-      '<p class="muted small" style="margin-top:-4px">ترجمة الواجهة الرئيسية فقط، وتُطبَّق بعد إعادة التشغيل.</p>' +
-      '<h3>أخبار كل ساعة</h3>' +
-      '<div class="pref"><span>شغّل المحطة في أول كل ساعة</span><button type="button" class="switch" id="x-news-on" role="switch"><i></i></button></div>' +
-      '<select id="x-news-st" class="xsel"></select>' +
-      '<p class="muted small">يعمل ما دام التطبيق مفتوحاً أو يشغّل بثاً في الخلفية. للتنبيه وهو مغلق استعمل «التذكيرات».</p>' +
-      '<h3>استهلاك البيانات</h3><p class="muted small" id="x-usage"></p>' +
-      '<h3>أدوات</h3>' +
-      '<button class="wide-btn ghost" id="x-hist-open">سجل الأغاني</button>' +
-      '<button class="wide-btn ghost" id="x-health-open">صحة المحطات</button>' +
-      '<h3>نسخة احتياطية</h3>' +
-      '<p class="muted small">تحفظ المفضلة والقوائم والإعدادات والتذكيرات المحلية في ملف، وتفيد عند تغيير الجوال أو الفصل بين Safari والتطبيق المثبّت.</p>' +
-      '<button class="wide-btn ghost" id="x-bk-out">تصدير نسخة احتياطية</button>' +
-      '<button class="wide-btn ghost" id="x-bk-in">استيراد نسخة</button>' +
-      '<input type="file" id="x-bk-file" accept="application/json,.json" hidden>' +
-      '<h3>اختصار Siri</h3><p class="muted small">أنشئ في تطبيق «الاختصارات» إجراء «فتح عناوين URL» برابط المحطة (زر «مشاركة» في شاشة التشغيل)، ثم قل: «يا Siri، شغّل …».</p>');
     sheet('hist-sheet', 'سجل الأغاني', '<label class="search"><input id="hist-q" type="search" placeholder="ابحث في السجل…"></label><div id="hist-list" class="xlist"></div><button class="wide-btn ghost" id="hist-clear">مسح السجل</button>');
     sheet('health-sheet', 'صحة المحطات', '<div id="health-list" class="xlist"></div><button class="wide-btn ghost" id="health-reset">إعادة المحاولة لكل المحطات</button>');
     sheet('pick-sheet', 'أضف إلى قائمة', '<div id="pick-list" class="xlist"></div>');
@@ -332,17 +313,17 @@
       if (b) { pickFav(b.getAttribute('data-pick')); return; }
       if (e.target.closest('#pick-new')) { var n = newList(prompt('اسم القائمة الجديدة')); if (n) { pickFav(n); } }
     });
-    $('x-tools').addEventListener('click', function () { RS.closeSheet('prefs-sheet'); paintTools(); RS.openSheet('tools-sheet'); });
+    RS.hooks.settings = paintTools;
     $('x-lang').addEventListener('click', function (e) {
       var b = e.target.closest('[data-l]'); if (!b) return;
       X.lang = b.getAttribute('data-l'); xs(); RS.toast('سيُطبّق بعد إعادة التشغيل'); setTimeout(function () { location.reload(); }, 700);
     });
     $('x-news-on').addEventListener('click', function () { X.news = X.news || {}; X.news.on = !X.news.on; if (X.news.on && !X.news.id) X.news.id = $('x-news-st').value; xs(); paintTools(); });
     $('x-news-st').addEventListener('change', function () { X.news = X.news || {}; X.news.id = this.value; xs(); });
-    $('x-hist-open').addEventListener('click', function () { RS.closeSheet('tools-sheet'); renderHist(); RS.openSheet('hist-sheet'); });
+    $('x-hist-open').addEventListener('click', function () { RS.closeSheet('prefs-sheet'); renderHist(); RS.openSheet('hist-sheet'); });
     $('hist-q').addEventListener('input', renderHist);
     $('hist-clear').addEventListener('click', function () { hist = []; save('hist', hist); renderHist(); });
-    $('x-health-open').addEventListener('click', function () { RS.closeSheet('tools-sheet'); renderHealth(); RS.openSheet('health-sheet'); });
+    $('x-health-open').addEventListener('click', function () { RS.closeSheet('prefs-sheet'); renderHealth(); RS.openSheet('health-sheet'); });
     $('health-list').addEventListener('click', function (e) {
       var b = e.target.closest('[data-retry]'); if (!b) return;
       var s = RS.findStation(b.getAttribute('data-retry')); delete S.failed[s.id]; save('failed', S.failed);
@@ -386,7 +367,7 @@
     $('hf-sleep').classList.toggle('on', !!S.sleepEnd);
     $('hf-sleep-t').textContent = S.sleepEnd ? Math.max(1, Math.ceil((S.sleepEnd - Date.now()) / 60000)) + ' د' : T('مؤقت النوم');
   }
-  var KWRE = { music: /موسيق|طرب|أغان|اغان|music|pop|hits/i, news: /أخبار|اخبار|إخبار|news|talk/i };
+  var KWRE = { music: /موسيق|طرب|أغان|اغان|music|pop|hits/i, news: /أخبار|اخبار|إخبار|news|talk/i, quran: /قرآن/ };
   var kw = '';
   RS.hooks.base = function (base) {
     if (!kw) return base;
@@ -415,7 +396,7 @@
     // شرائح الفئات مثل التصميم: سورية / عربية / موسيقى / أخبار
     if ((S.tab === 'syria' || S.tab === 'arab') && !S.query) {
       var cur = kw || S.tab;
-      $('chips').innerHTML = [['syria', 'سورية'], ['arab', 'عربية'], ['music', 'موسيقى'], ['news', 'أخبار']].map(function (c) {
+      $('chips').innerHTML = [['syria', 'سورية'], ['arab', 'عربية'], ['music', 'موسيقى'], ['news', 'أخبار'], ['quran', 'قرآن']].map(function (c) {
         return '<button class="chip' + (cur === c[0] ? ' on' : '') + '" data-xcat="' + c[0] + '">' + esc(T(c[1])) + '</button>';
       }).join('');
     }
@@ -443,7 +424,7 @@
     document.addEventListener('click', function (e) {
       var c = e.target.closest('[data-xcat]'); if (!c) return;
       var v = c.getAttribute('data-xcat');
-      kw = (v === 'music' || v === 'news') ? v : '';
+      kw = KWRE[v] ? v : '';
       if (!kw) S.tab = v; else S.tab = 'syria';
       S.filter = 'الكل'; RS.renderList();
     });

@@ -239,9 +239,47 @@ window.CURATED_STATIONS = [
   {
     id: 'skynews', name: 'سكاي نيوز عربية', en: 'Sky News Arabia Radio', mono: 'Sky',
     cat: 'arab', gov: 'الإمارات', genre: 'أخبار', color: '#0891b2',
-    urls: ['https://stream.skynewsarabia.com/hls/sna.m3u8'],
+    // الأول صوت فقط (يوفّر البيانات)، والثاني القائمة الكاملة مع الفيديو احتياطاً
+    urls: ['https://stream.skynewsarabia.com/hls/index__1.m3u8', 'https://stream.skynewsarabia.com/hls/sna.m3u8'],
     logo: '', codec: 'AAC', bitrate: 128,
     match: /sky news arabia/i
+  },
+
+  // ---------- قرآن (تظهر في شريحة «قرآن» وفي وضع رمضان) ----------
+  {
+    id: 'qurancairo', name: 'القرآن الكريم من القاهرة', en: 'Quran Kareem Cairo', mono: 'القاهرة',
+    cat: 'quran', gov: 'مصر', genre: 'قرآن كريم', color: '#15803d',
+    urls: ['https://stream.radiojar.com/8s5u5tpdtwzuv'],
+    logo: '', codec: 'MP3', bitrate: 128,
+    match: /quran.*cairo|القران الكريم.*القاهرة/i
+  },
+  {
+    id: 'qurantarateel', name: 'تراتيل قصيرة', en: 'Tarateel', mono: 'تراتيل',
+    cat: 'quran', gov: 'أونلاين', genre: 'قرآن كريم', color: '#0f766e',
+    urls: ['https://backup.qurango.net/radio/tarateel', 'https://qurango.net/radio/tarateel'],
+    logo: '', codec: 'MP3', bitrate: 128,
+    match: /^tarateel$/i
+  },
+  {
+    id: 'quranminshawi', name: 'الشيخ المنشاوي', en: 'Al-Minshawi', mono: 'المنشاوي',
+    cat: 'quran', gov: 'أونلاين', genre: 'قرآن كريم', color: '#166534',
+    urls: ['https://backup.qurango.net/radio/mohammed_siddiq_alminshawi', 'https://qurango.net/radio/mohammed_siddiq_alminshawi'],
+    logo: '', codec: 'MP3', bitrate: 128,
+    match: /minshawi/i
+  },
+  {
+    id: 'quranabdulbasit', name: 'الشيخ عبد الباسط', en: 'Abdul Basit', mono: 'عبد الباسط',
+    cat: 'quran', gov: 'أونلاين', genre: 'قرآن كريم', color: '#047857',
+    urls: ['https://backup.qurango.net/radio/abdulbasit_abdulsamad_mojawwad', 'https://qurango.net/radio/abdulbasit_abdulsamad_mojawwad'],
+    logo: '', codec: 'MP3', bitrate: 128,
+    match: /abdul ?basit/i
+  },
+  {
+    id: 'quranafasy', name: 'الشيخ مشاري العفاسي', en: 'Mishary Alafasy', mono: 'العفاسي',
+    cat: 'quran', gov: 'أونلاين', genre: 'قرآن كريم', color: '#0e7490',
+    urls: ['https://backup.qurango.net/radio/mishary_alafasi', 'https://qurango.net/radio/mishary_alafasi'],
+    logo: '', codec: 'MP3', bitrate: 128,
+    match: /alafas[iy]/i
   }
 ];
 

@@ -1,6 +1,6 @@
 (function () {
   'use strict';
-  var RS = window.RS = { hooks: {} };            // جسر للملحقات (extras.js)
+  var RS = window.RS = { hooks: {}, bootSearch: location.search };            // جسر للملحقات (extras.js)
 
   var ICONS = {
     play: '<path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/>',
@@ -16,6 +16,7 @@
     airplay: '<path d="M3 4h18a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1h-3l-1.7-2H20V6H4v9h2.7L5 17H3a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zm9 9 6 8H6z"/>',
     search: '<path d="M10.5 3a7.5 7.5 0 0 1 6 12l4.3 4.3-1.5 1.5-4.3-4.3A7.5 7.5 0 1 1 10.5 3zm0 2a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11z"/>',
     gear: '<path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zm8.3 5.2-1.7-.3a6.9 6.9 0 0 0-.6-1.4l1-1.4a.8.8 0 0 0-.1-1l-1.2-1.2a.8.8 0 0 0-1-.1l-1.4 1c-.4-.3-.9-.5-1.4-.6l-.3-1.7a.8.8 0 0 0-.8-.7h-1.7a.8.8 0 0 0-.8.7l-.3 1.7c-.5.1-1 .3-1.4.6l-1.4-1a.8.8 0 0 0-1 .1L5.1 9.6a.8.8 0 0 0-.1 1l1 1.4c-.3.4-.5.9-.6 1.4l-1.7.3a.8.8 0 0 0-.7.8v1.7c0 .4.3.8.7.8l1.7.3c.1.5.3 1 .6 1.4l-1 1.4a.8.8 0 0 0 .1 1l1.2 1.2c.3.3.7.3 1 .1l1.4-1c.4.3.9.5 1.4.6l.3 1.7c.1.4.4.7.8.7h1.7c.4 0 .8-.3.8-.7l.3-1.7c.5-.1 1-.3 1.4-.6l1.4 1c.3.2.7.2 1-.1l1.2-1.2c.3-.3.3-.7.1-1l-1-1.4c.3-.4.5-.9.6-1.4l1.7-.3c.4-.1.7-.4.7-.8v-1.7c0-.4-.3-.8-.7-.8z"/>',
+    mic: '<path d="M12 2.5a3.5 3.5 0 0 1 3.5 3.5v5.500a3.5 3.5 0 0 1-7 0V6A3.5 3.5 0 0 1 12 2.500zM5.500 11h2a4.500 4.500 0 0 0 9 0h2a6.500 6.500 0 0 1-5.500 6.420V20.500h-2v-3.080A6.500 6.500 0 0 1 5.500 11z"/>',
     info: '<path d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20zm-1 8v7h2v-7zm1-4a1.3 1.3 0 1 0 0 2.6A1.3 1.3 0 0 0 12 6z"/>',
     close: '<path d="m6.4 5 5.6 5.6L17.6 5 19 6.4 13.4 12l5.6 5.6-1.4 1.4-5.6-5.6L6.4 19 5 17.6l5.6-5.6L5 6.4z"/>',
     chevron: '<path d="M5.6 8.6 12 15l6.4-6.4L19.8 10 12 17.8 4.2 10z"/>',
@@ -90,9 +91,9 @@
 
   // ---------- مساعدات ----------
   function catList(cat) { return S.all.filter(function (s) { return (s.cat || 'syria') === cat && !deadIds[s.id]; }); }
-  function isFav(s) { return S.favs.some(function (f) { return f.id === s.id; }); }
+  function isFav(s) { return s.pod ? !!(RS.hooks.podFav && RS.hooks.podFav(s)) : S.favs.some(function (f) { return f.id === s.id; }); }
   function findStation(id) {
-    return S.byId[id] || S.favs.filter(function (f) { return f.id === id; })[0] || S.recent.filter(function (f) { return f.id === id; })[0];
+    return S.byId[id] || (RS.hooks.station && RS.hooks.station(id)) || S.favs.filter(function (f) { return f.id === id; })[0] || S.recent.filter(function (f) { return f.id === id; })[0];
   }
   function snapshot(s) {
     return { id: s.id, name: s.name, en: s.en, mono: s.mono, cat: s.cat, gov: s.gov, genre: s.genre, color: s.color, urls: s.urls, logo: s.logo, codec: s.codec, bitrate: s.bitrate };
@@ -104,12 +105,12 @@
   }
   function playList() {
     if (S.tab === 'favs' && S.favs.length) return S.favs;
-    var cat = S.current && S.current.cat === 'arab' ? 'arab' : (S.tab === 'arab' ? 'arab' : 'syria');
+    var cat = S.current && (S.current.cat === 'arab' || S.current.cat === 'quran') ? S.current.cat : (S.tab === 'arab' ? 'arab' : 'syria');
     return catList(cat);
   }
 
   function artHTML(s, cls) {
-    return '<div class="art ' + (cls || '') + '" style="--c:' + esc(s.color) + '"><img alt="" loading="lazy"' +
+    return '<div class="art ' + (cls || '') + (/#full$/.test(s.logo || '') ? ' full' : '') + '" style="--c:' + esc(s.color) + '"><img alt="" loading="lazy"' +
       (s.logo ? ' data-src="' + esc(s.logo) + '"' : '') + '><span class="mono">' + esc(s.mono) + '</span></div>';
   }
   // الشعار يظهر فقط إذا كان بدقة كافية؛ وإلا يبقى الاسم الملوّن
@@ -124,6 +125,7 @@
   function setArt(el, s) {
     el.style.setProperty('--c', s.color);
     el.classList.remove('has-logo');
+    el.classList.toggle('full', /#full$/.test(s.logo || ''));
     el.querySelector('.mono').textContent = s.mono;
     var img = el.querySelector('img');
     img.onload = null; img.removeAttribute('src');
@@ -211,7 +213,7 @@
 
   var STATUS = { idle: 'اضغط للتشغيل', buffering: 'جاري الاتصال…', playing: 'مباشر الآن', paused: 'متوقف', error: 'تعذّر التشغيل' };
 
-  function statusText() { return holding && S.state === 'buffering' ? 'انقطع البث — جاري إعادة الاتصال…' : STATUS[S.state]; }
+  function statusText() { return S.current && S.current.pod && S.state === 'playing' ? 'حلقة بودكاست' : holding && S.state === 'buffering' ? 'انقطع البث — جاري إعادة الاتصال…' : STATUS[S.state]; }
   var artFor = null;
   function renderPlayer() {
     var s = S.current;
@@ -271,11 +273,13 @@
   if ('mediaSession' in navigator) {
     var ms = navigator.mediaSession;
     var handlers = {
-      play: function () { if (S.current) play(S.current, 0); },
+      play: function () { if (S.current && S.state !== 'playing') toggle(); },
       pause: function () { stop(); },
       stop: function () { stop(); },
       nexttrack: function () { step(1); },
-      previoustrack: function () { step(-1); }
+      previoustrack: function () { step(-1); },
+      seekbackward: function () { seekBy(-15); },
+      seekforward: function () { seekBy(30); }
     };
     Object.keys(handlers).forEach(function (a) { try { ms.setActionHandler(a, handlers[a]); } catch (e) { /* غير مدعوم */ } });
   }
@@ -302,7 +306,7 @@
 
   var watchdog;
   // نية المستخدم: طالما لم يضغط إيقاف، نعيد الاتصال تلقائياً بعد أي انقطاع (شبكة الجوال تذهب وتعود)
-  var wantPlay = false, playedOk = false, holding = false, retryN = 0, retryTimer, silentUrl = null;
+  var wantPlay = false, playedOk = false, holding = false, retryN = 0, retryTimer, silentUrl = null, cuts = 0;
   function setState(st) {
     S.state = st;
     clearTimeout(watchdog);
@@ -314,12 +318,13 @@
 
   function play(station, urlIdx, auto) {
     if (!station) return;
-    if (!auto) { wantPlay = true; playedOk = false; retryN = 0; clearTimeout(retryTimer); }
+    if (!auto) { wantPlay = true; playedOk = false; retryN = 0; cuts = 0; clearTimeout(retryTimer); hideAlt(); }
+    if (S.current && S.current.pod && !holding && RS.hooks.leave) RS.hooks.leave(S.current);
     holding = false; audio.loop = false;
     S.current = station;
     S.urlIdx = urlIdx || 0;
     clearTimeout(npTimer); S.title = null;
-    save('last', snapshot(station));
+    if (!station.pod) save('last', snapshot(station));
     audio.src = station.urls[S.urlIdx];
     setState('buffering');
     var p = audio.play();
@@ -374,23 +379,52 @@
       return;
     }
     if (S.urlIdx + 1 < s.urls.length) { toast('المحطة لا تستجيب — جاري التبديل لرابط احتياطي'); play(s, S.urlIdx + 1, true); return; }
-    if (reconnect) { hold(); toast('انقطع البث — جاري إعادة الاتصال'); scheduleResume(); return; }
+    if (reconnect) {
+      hold(); scheduleResume();
+      if (++cuts === 3 && !s.pod) suggest(s); else if (cuts < 3) toast('انقطع البث — جاري إعادة الاتصال');
+      return;
+    }
     audio.pause();
+    if (s.pod) { setState('error'); toast('تعذّر تشغيل هذه الحلقة'); return; }
     S.failed[s.id] = Date.now(); save('failed', S.failed);
     setState('error');
-    toast('تعذّر الاتصال ببث «' + s.name + '»');
+    suggest(s);
   }
+
+  // محطة مشابهة: مباشرة إذا لم تعمل المحطة أصلاً، وبعد ثلاث محاولات إذا انقطعت
+  var altStation = null;
+  function hideAlt() { altStation = null; $('alt-bar').classList.add('hidden'); }
+  function suggest(s) {
+    altStation = RSCore.similar(s, S.all, { bad: function (id) { return !!(S.failed[id] || deadIds[id]); }, fav: function (id) { return S.favs.some(function (f) { return f.id === id; }); }, heard: function (id) { return stats.s[id] || 0; } });
+    if (!altStation) { toast('تعذّر الاتصال ببث «' + s.name + '»'); return; }
+    $('alt-text').textContent = 'بث «' + s.name + '» لا يستجيب' + (wantPlay && playedOk ? '، وما زلت أحاول.' : '.');
+    $('alt-play').textContent = 'شغّل ' + altStation.name;
+    $('alt-bar').classList.remove('hidden');
+  }
+  $('alt-play').addEventListener('click', function () { if (altStation) play(altStation); });
+  $('alt-close').addEventListener('click', hideAlt);
 
   // البث المباشر: الإيقاف يفصل الاتصال، والاستئناف يعود للبث الحي
   function stop() {
     wantPlay = false; holding = false; clearTimeout(retryTimer); audio.loop = false;
-    audio.pause(); setState('paused');
+    audio.pause(); setState('paused'); hideAlt();
+    if (S.current && S.current.pod && RS.hooks.leave) RS.hooks.leave(S.current);
+  }
+  function seekBy(d) {
+    if (!S.current || !S.current.pod || !(audio.duration > 0)) return;
+    audio.currentTime = Math.max(0, Math.min(audio.duration - 1, audio.currentTime + d));
   }
   function toggle() {
     if (!S.current) return;
+    if (S.current.pod && S.state === 'paused' && audio.getAttribute('src') === S.current.urls[S.urlIdx]) {      // الحلقة تكمل من مكانها
+      wantPlay = true; setState('buffering');
+      var p = audio.play(); if (p && p.catch) p.catch(function () { setState('paused'); });
+      return;
+    }
     if (S.state === 'playing' || S.state === 'buffering') stop(); else play(S.current, 0);
   }
   function step(d) {
+    if (S.current && S.current.pod && RS.hooks.step) { RS.hooks.step(d); return; }
     var list = playList();
     if (!list.length) return;
     var i = S.current ? list.map(function (s) { return s.id; }).indexOf(S.current.id) : -1;
@@ -403,18 +437,24 @@
   audio.addEventListener('playing', function () {
     if (holding) return;                       // هذا صوت الانتظار الصامت لا البث
     var s = S.current;
-    playedOk = true; retryN = 0;
+    playedOk = true; retryN = 0; cuts = 0; hideAlt();
     if (S.failed[s.id]) { delete S.failed[s.id]; save('failed', S.failed); }
-    S.recent = [snapshot(s)].concat(S.recent.filter(function (r) { return r.id !== s.id; })).slice(0, RECENT_MAX);
-    save('recent', S.recent);
+    if (!s.pod) {
+      S.recent = [snapshot(s)].concat(S.recent.filter(function (r) { return r.id !== s.id; })).slice(0, RECENT_MAX);
+      save('recent', S.recent);
+    }
     setState('playing');
     renderRecent();
     pollNowPlaying();
   });
   audio.addEventListener('waiting', function () { if (S.state === 'playing' && !holding) setState('buffering'); });
-  audio.addEventListener('pause', function () { if (S.state === 'playing' || S.state === 'buffering') setState('paused'); });
+  audio.addEventListener('pause', function () { if (audio.ended) return; if (S.state === 'playing' || S.state === 'buffering') setState('paused'); });
   audio.addEventListener('error', function () { if ((S.state === 'buffering' || S.state === 'playing') && !holding) tryNextUrl(); });
-  audio.addEventListener('ended', function () { if (S.current && !holding) play(S.current, S.urlIdx, true); });
+  audio.addEventListener('ended', function () {
+    if (!S.current || holding) return;
+    if (!S.current.pod) { play(S.current, S.urlIdx, true); return; }
+    if (!(RS.hooks.ended && RS.hooks.ended(S.current))) { wantPlay = false; setState('paused'); }
+  });
 
   // نبض كل ثانيتين: iOS لا يرسل دائماً حدث online ولا يعلن الخطأ عند اختفاء تغطية الجوال، فنراقب الواقع بدل الأحداث
   //  - البث «يعمل» لكن الوقت لا يتحرّك ≈6 ث ← نعيد الاتصال
@@ -443,6 +483,7 @@
   }, 2000);
   function toggleFav(s) {
     if (!s) return;
+    if (s.pod) { if (RS.hooks.toggleSub) RS.hooks.toggleSub(s.show); renderPlayer(); return; }
     if (isFav(s)) { S.favs = S.favs.filter(function (f) { return f.id !== s.id; }); toast('أُزيلت من المفضلة'); }
     else { S.favs.push(snapshot(s)); toast('أُضيفت إلى المفضلة ♥'); }
     save('favs', S.favs);
@@ -537,7 +578,6 @@
   $('np-sleep').addEventListener('click', cycleSleep);
   $('sheet-close').addEventListener('click', function () { closeSheet('sheet'); });
   $('sheet-bg').addEventListener('click', function () { closeSheet('sheet'); });
-  $('about-btn').addEventListener('click', function () { openSheet('about'); });
   $('refresh-btn').addEventListener('click', function () { toast('جاري التحديث…'); fetchDirectory(true); });
   $('clear-btn').addEventListener('click', function () {
     S.recent = []; S.failed = {}; save('recent', []); save('failed', {});
@@ -581,7 +621,7 @@
     var code = load('castCode', '');
     if (!PROXY) { toast('الوسيط غير مفعّل'); return; }
     if (!/^\d{10}$/.test(code)) { openSheet('tv-sheet'); toast('اربط التلفاز أولاً'); return; }
-    if (cmd === 'play' && !S.current) return;
+    if (cmd === 'play' && (!S.current || S.current.once)) return;
     fetch(PROXY + '/cast/' + code, {
       method: 'POST', headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ cmd: cmd, id: cmd === 'play' ? S.current.id : '' })
@@ -611,7 +651,7 @@
   var draftDays = [0, 1, 2, 3, 4, 5, 6];
 
   function stationOptions(sel, withNone) {
-    var opts = catList('syria').concat(catList('arab')), keep = sel.value;
+    var opts = catList('syria').concat(catList('arab'), catList('quran')), keep = sel.value;
     sel.innerHTML = (withNone ? '<option value="">— لا شيء —</option>' : '') +
       opts.map(function (s) { return '<option value="' + esc(s.id) + '">' + esc(s.name) + '</option>'; }).join('');
     if (keep) sel.value = keep;
@@ -649,7 +689,7 @@
     return fetch(PROXY + '/alarm', {
       method: 'POST', headers: { 'content-type': 'application/json' },
       body: JSON.stringify({
-        sub: sub, on: on, rid: r.rid, label: r.label || '', station: r.station || '', hh: +t[0], mm: +t[1], days: r.days,
+        sub: sub, on: on, rid: r.rid, label: r.label || '', station: r.station || '', hh: +t[0], mm: +t[1], days: r.days, pr: r.pr,
         tz: (Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC')
       })
     }).then(function (res) { if (!res.ok) throw 0; });
@@ -695,12 +735,11 @@
     if (i >= 0) draftDays.splice(i, 1); else draftDays.push(d);
     b.classList.toggle('on');
   });
-  $('about-btn').addEventListener('click', renderAlarm);
 
   // الضغط على إشعار التذكير: زر كبير للتشغيل (Safari يشترط لمسة لبدء الصوت)
   var ringStation = null;
   function showRing(stationId, label) {
-    var st = S.byId[stationId] || S.current;
+    var st = (stationId && findStation(stationId)) || S.current;
     if (!st) return;
     ringStation = st;
     $('ring-title').textContent = label || 'صباح الخير ☀️';
@@ -722,13 +761,12 @@
   }
 
   // ---------- مزامنة المفضلة مع التلفاز + محطة كل فترة من اليوم ----------
-  var favBase = load('favBase', null);
   var SLOT_KEYS = ['m', 'a', 'e', 'n'];
   function castCodeOk() { return /^\d{10}$/.test(load('castCode', '')); }
-  function syncPost(body) {
-    return fetch(PROXY + '/sync/' + load('castCode', ''), {
+  function syncPost(code, body) {
+    return fetch(PROXY + '/sync/' + code, {
       method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body)
-    }).then(function (r) { if (!r.ok) throw 0; return r.json(); });
+    }).then(function (r) { if (!r.ok) throw r.status; return r.json(); });
   }
   function renderSlots() {
     var slots = load('slots', {});
@@ -738,30 +776,66 @@
       sel.value = slots[k] && S.byId[slots[k]] ? slots[k] : '';
     });
   }
-  function syncAll(extra) {
-    if (!PROXY || !castCodeOk()) return;
-    var ids = S.favs.map(function (f) { return f.id; }), base = favBase || [];
+  // رمزان محتملان: رمز التلفاز، ورمز المزامنة بين الجوالات. لكل منهما آخر قائمة عرفها الخادم
+  function syncTargets() {
+    var g = load('syncCode', ''), t = [];
+    if (castCodeOk()) t.push({ code: load('castCode', ''), base: 'favBase' });
+    if (/^\d{10}$/.test(g) && (!t.length || t[0].code !== g)) t.push({ code: g, base: 'groupBase' });
+    return t;
+  }
+  // القوائم والتقييمات واشتراكات البودكاست: آخر تعديل يفوز، وأول انضمام يدمج
+  function localExtra() {
+    if (!RS.hooks.extraGet) return null;
+    var x = RS.hooks.extraGet(), j = JSON.stringify(x), at = load('extraAt', 0);
+    if (load('extraLast', '') !== j) { at = at ? Date.now() : 1; save('extraAt', at); save('extraLast', j); }
+    return { extra: x, extraAt: at };
+  }
+  function applyExtra(r) {
+    var at = load('extraAt', 0);
+    if (!r.extra || !RS.hooks.extraSet || !(r.extraAt > at)) return;
+    var merge = at <= 1;
+    RS.hooks.extraSet(r.extra, merge);
+    save('extraAt', merge ? Date.now() : r.extraAt);
+    save('extraLast', JSON.stringify(RS.hooks.extraGet()));
+  }
+  var syncBusy = null;
+  function syncOne(t, extra) {
+    var ids = S.favs.map(function (f) { return f.id; }), base = load(t.base, null) || [], x = localExtra();
     var body = {
       add: ids.filter(function (i) { return base.indexOf(i) < 0; }),
       remove: base.filter(function (i) { return ids.indexOf(i) < 0; })
     };
+    if (x) { body.extra = x.extra; body.extraAt = x.extraAt; }
     if (extra) for (var k in extra) body[k] = extra[k];
-    syncPost(body).then(function (r) {
+    return syncPost(t.code, body).then(function (r) {
+      var mine = S.favs.map(function (f) { return f.id; });
+      if (mine.join() !== ids.join()) return;                    // تغيّرت المفضلة أثناء الطلب: الجولة التالية ترسلها
       var next = (r.favs || []).map(function (id) {
         return S.favs.filter(function (f) { return f.id === id; })[0] || (S.byId[id] && snapshot(S.byId[id]));
       }).filter(Boolean);
-      favBase = next.map(function (f) { return f.id; }); save('favBase', favBase);   // معرّفات مجهولة هنا تبقى على الخادم
+      save(t.base, next.map(function (f) { return f.id; }));     // معرّفات مجهولة هنا تبقى على الخادم
       save('slots', r.slots || {});
+      applyExtra(r);
       if (next.map(function (f) { return f.id; }).join() !== ids.join()) { S.favs = next; save('favs', S.favs); renderList(); renderPlayer(); }
       renderSlots();
-    }, function () { /* نعيد المحاولة لاحقاً */ });
+    });
+  }
+  function syncAll(extra) {
+    if (!PROXY) return Promise.resolve(false);
+    var run = function () {
+      return syncTargets().reduce(function (p, t) {
+        return p.then(function (ok) { return syncOne(t, extra).then(function () { return ok; }, function () { return false; }); });
+      }, Promise.resolve(true));
+    };
+    syncBusy = (syncBusy || Promise.resolve()).then(run, run);
+    return syncBusy;
   }
   SLOT_KEYS.forEach(function (k) {
     $('slot-' + k).addEventListener('change', function () {
       var slots = {};
       SLOT_KEYS.forEach(function (x) { if ($('slot-' + x).value) slots[x] = $('slot-' + x).value; });
       save('slots', slots);
-      if (!castCodeOk()) { toast('اكتب رمز الربط أولاً ليصل إلى التلفاز'); return; }
+      if (!syncTargets().length) { toast('حُفظ على هذا الجوال. اربط التلفاز ليصل إليه'); return; }
       syncAll({ slots: slots }); toast('حُفظ');
     });
   });
@@ -772,7 +846,7 @@
   function pairWith(code) {
     if (!/^\d{10}$/.test(code)) { toast('رمز غير صالح'); return; }
     save('castCode', code); $('cast-code').value = code;
-    favBase = null; save('favBase', null);
+    save('favBase', null);
     if (!PROXY) { toast('الوسيط غير مفعّل'); return; }
     fetch(PROXY + '/cast/' + code + '/pair', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' })
       .then(function (r) { if (!r.ok) throw 0; return r.json(); })
@@ -807,7 +881,7 @@
   }
   function scanStart() {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { toast('الكاميرا غير متاحة هنا. استخدم كاميرا الأيفون العادية أو اكتب الرمز'); return; }
-    closeSheet('about'); closeSheet('tv-sheet'); openSheet('scan');
+    closeSheet('tv-sheet'); openSheet('scan');
     $('scan-note').textContent = 'جاري تشغيل الكاميرا…';
     Promise.all([loadJsQR(), navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false })]).then(function (r) {
       scanStream = r[1];
@@ -847,7 +921,7 @@
     }, function () { /* نبقي القيمة السابقة */ });
   }
   $('remote-open').addEventListener('click', function () {
-    closeSheet('about'); closeSheet('tv-sheet'); openSheet('remote');
+    closeSheet('tv-sheet'); openSheet('remote');
     remoteTick(); clearInterval(remoteTimer); remoteTimer = setInterval(remoteTick, 3000);
   });
   Array.prototype.forEach.call(document.querySelectorAll('[data-rc]'), function (b) {
@@ -859,7 +933,7 @@
   // نبضة موحّدة كل 15 ثانية (يشاركها extras.js و more.js عبر RS.hooks.tick بدل 3 مؤقتات منفصلة)
   var TICK_SEC = 15;
   setInterval(function () {
-    if (S.state !== 'playing' || !S.current) return;
+    if (S.state !== 'playing' || !S.current || S.current.pod) return;
     stats.s[S.current.id] = (stats.s[S.current.id] || 0) + TICK_SEC;
     save('stats', stats);
     if (RS.hooks.tick) RS.hooks.tick(TICK_SEC);
@@ -1064,8 +1138,7 @@
     prefs[k] = typeof def === 'boolean' ? v === '1' : v;
     save('prefs', prefs); renderPrefs(); applyPrefs();
   });
-  $('prefs-btn').addEventListener('click', function () { renderPrefs(); openSheet('prefs-sheet'); });
-  $('prefs-more').addEventListener('click', function () { closeSheet('prefs-sheet'); renderAlarm(); openSheet('about'); });
+  $('prefs-btn').addEventListener('click', function () { renderPrefs(); renderAlarm(); if (RS.hooks.settings) RS.hooks.settings(); openSheet('prefs-sheet'); });
   $('prefs-reset').addEventListener('click', function () {
     for (var k in PREFS_DEF) prefs[k] = PREFS_DEF[k];
     save('prefs', prefs); renderPrefs(); applyPrefs(); toast('أُعيدت الإعدادات الافتراضية');
@@ -1113,7 +1186,7 @@
   renderSlots();
   renderRec();
   renderTop();
-  syncAll();
+  setTimeout(syncAll, 800);
   fetchDirectory(false);
   fetchJSON('status.json?t=' + Date.now(), 8000).then(function (st) {
     save('status', st);
@@ -1127,6 +1200,8 @@
   RS.PREFS_DEF = PREFS_DEF; RS.PROXY = PROXY; RS.paintIcons = paintIcons; RS.applyPrefs = applyPrefs;
   RS.renderPrefs = renderPrefs; RS.deadIds = deadIds; RS.snapshot = snapshot; RS.quality = quality;
   RS.STATUS = STATUS; RS.TAB_TITLES = TAB_TITLES; RS.PREF_UI = PREF_UI;
+  RS.syncAll = syncAll; RS.pushSub = pushSub; RS.postAlarm = postAlarm; RS.seekBy = seekBy; RS.setState = setState; RS.showRing = showRing;
+  RS.isHolding = function () { return holding; }; RS.updateMediaSession = updateMediaSession;
   RS.artHTML = artHTML; RS.hydrateLogos = hydrateLogos;
   RS.ready = true;
   if (RS.onReady) RS.onReady();
