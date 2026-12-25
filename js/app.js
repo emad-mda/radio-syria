@@ -821,52 +821,65 @@
     var g = load('syncCode', ''), t = [];
     if (castCodeOk()) t.push({ code: load('castCode', ''), base: 'favBase' });
     if (/^\d{10}$/.test(g) && (!t.length || t[0].code !== g)) t.push({ code: g, base: 'groupBase' });
-    return t;
+    // الرمز الجديد (بلا أساس بعد) أخيراً: نجلب آخر تعديلات الرموز القديمة قبل الدمج
+    return t.sort(function (a, b) { return (load(a.base, null) ? 0 : 1) - (load(b.base, null) ? 0 : 1); });
   }
-  // القوائم والتقييمات واشتراكات البودكاست: آخر تعديل يفوز، وأول انضمام يدمج
+  // القوائم والتقييمات واشتراكات البودكاست: آخر تعديل يفوز، وأول جولة مع أي رمز تدمج
   function localExtra() {
     if (!RS.hooks.extraGet) return null;
     var x = RS.hooks.extraGet(), j = JSON.stringify(x), at = load('extraAt', 0);
-    if (load('extraLast', '') !== j) { at = at ? Date.now() : 1; save('extraAt', at); save('extraLast', j); }
+    if (load('extraLast', '') !== j) { at = at ? Math.max(Date.now(), at + 1) : 1; save('extraAt', at); save('extraLast', j); }
     return { extra: x, extraAt: at };
   }
-  function applyExtra(r) {
-    var at = load('extraAt', 0);
-    if (!r.extra || !RS.hooks.extraSet || !(r.extraAt > at)) return;
-    var merge = at <= 1;
+  // يعيد true إذا نتج عن الدمج ما يجب رفعه في جولة ثانية
+  function applyExtra(r, merge) {
+    var at = load('extraAt', 0), theirs = JSON.stringify(r.extra), now;
+    if (!r.extra || !RS.hooks.extraSet || !(merge || r.extraAt > at)) return false;
+    if (theirs === JSON.stringify(RS.hooks.extraGet())) { save('extraAt', Math.max(at, r.extraAt)); return false; }
     RS.hooks.extraSet(r.extra, merge);
-    save('extraAt', merge ? Date.now() : r.extraAt);
-    save('extraLast', JSON.stringify(RS.hooks.extraGet()));
+    now = JSON.stringify(RS.hooks.extraGet()); save('extraLast', now);
+    if (r.extraAt >= at && now === theirs) merge = false;      // لا جديد عندنا: نأخذ نسختهم بتاريخها
+    save('extraAt', merge ? Math.max(Date.now(), at + 1, r.extraAt + 1) : r.extraAt);   // أحدث من الطرفين ولو اختلفت الساعات
+    return merge;
   }
   var syncBusy = null;
   function syncOne(t, extra) {
-    var ids = S.favs.map(function (f) { return f.id; }), base = load(t.base, null) || [], x = localExtra();
+    var ids = S.favs.map(function (f) { return f.id; }), known = load(t.base, null), base = known || [], x = localExtra(), sent = x && JSON.stringify(x.extra);
+    var merge = !known || !x || x.extraAt <= 1;                // جوالان لم يعدّلا بعد يحملان 1 معاً، فندمج أيضاً
     var body = {
       add: ids.filter(function (i) { return base.indexOf(i) < 0; }),
       remove: base.filter(function (i) { return ids.indexOf(i) < 0; })
     };
-    if (x) { body.extra = x.extra; body.extraAt = x.extraAt; }
+    if (x) { body.extra = x.extra; body.extraAt = merge ? 1 : x.extraAt; }   // 1: يقبله الخادم فقط إن كان فارغاً
     if (extra) for (var k in extra) body[k] = extra[k];
     return syncPost(t.code, body).then(function (r) {
       var mine = S.favs.map(function (f) { return f.id; });
-      if (mine.join() !== ids.join()) return;                    // تغيّرت المفضلة أثناء الطلب: الجولة التالية ترسلها
+      if (!syncTargets().some(function (y) { return y.code === t.code && y.base === t.base; })) return false;   // أُلغي الربط أثناء الطلب
+      if (mine.join() !== ids.join()) return false;              // تغيّرت المفضلة أثناء الطلب: الجولة التالية ترسلها
+      var same = x && JSON.stringify(RS.hooks.extraGet()) === sent;
+      if (!known && !same) return false;                         // تغيّرت القوائم قبل الدمج الأول: نعيده في الجولة التالية
       var next = (r.favs || []).map(function (id) {
         return S.favs.filter(function (f) { return f.id === id; })[0] || (S.byId[id] && snapshot(S.byId[id]));
       }).filter(Boolean);
       save(t.base, next.map(function (f) { return f.id; }));     // معرّفات مجهولة هنا تبقى على الخادم
       save('slots', r.slots || {});
-      applyExtra(r);
+      var again = same && applyExtra(r, merge);
       if (next.map(function (f) { return f.id; }).join() !== ids.join()) { S.favs = next; save('favs', S.favs); renderList(); renderPlayer(); }
       renderSlots();
+      return again;
     });
   }
   function syncAll(extra) {
     if (!PROXY) return Promise.resolve(false);
-    var run = function () {
+    var round = function (second) {
+      var again = false;
       return syncTargets().reduce(function (p, t) {
-        return p.then(function (ok) { return syncOne(t, extra).then(function () { return ok; }, function () { return false; }); });
-      }, Promise.resolve(true));
+        return p.then(function (ok) { return syncOne(t, extra).then(function (a) { again = again || a; return ok; }, function () { return false; }); });
+      }, Promise.resolve(true)).then(function (ok) {
+        return again && !second ? round(true).then(function (ok2) { return ok && ok2; }) : ok;   // نرفع ما دُمج إلى كل الرموز
+      });
     };
+    var run = function () { return round(false); };
     syncBusy = (syncBusy || Promise.resolve()).then(run, run);
     return syncBusy;
   }

@@ -201,7 +201,7 @@
     var draw = function () { var q = window.qrcode(0, 'M'); q.addData(location.origin + location.pathname + '?sync=' + c); q.make(); $('sync-qr').innerHTML = q.createSvgTag(5, 0); $('sync-qr').setAttribute('data-c', c); };
     if (window.qrcode) draw(); else { var s = document.createElement('script'); s.src = 'js/qrcode.js'; s.onload = draw; document.head.appendChild(s); }
   }
-  function setGroup(c) { save('groupBase', null); save('syncCode', c); if (c) save('extraAt', Math.min(1, load('extraAt', 0) ? 1 : 0)); paintSync(); }
+  function setGroup(c) { save('groupBase', null); save('syncCode', c); paintSync(); }   // بلا أساس: أول جولة تدمج
   function join(c) {
     if (!/^\d{10}$/.test(c)) { RS.toast('الرمز 10 أرقام'); return; }
     api('/sync/' + c).then(function () { setGroup(c); return RS.syncAll(); }).then(function (ok) { RS.toast(ok ? 'تمت المزامنة ✓' : 'حُفظ الرمز، وسأعيد المحاولة'); },
@@ -334,7 +334,9 @@
     });
     window.addEventListener('pagehide', function () { var c = S.current; if (c && c.pod && S.state === 'playing' && !RS.isHolding()) savePos(c); });
     // المزامنة
-    on('sync-new', 'click', function () { api('/sync/new', { method: 'POST' }).then(function (r) { setGroup(r.code); return RS.syncAll(); }).then(function () { RS.toast('الرمز جاهز ✓'); }, function () { RS.toast('تعذّر إنشاء الرمز'); }); });
+    on('sync-new', 'click', function () { api('/sync/new', { method: 'POST' }).then(function (r) {
+      return RS.syncAll().then(function (ok) { if (ok && load('extraAt', 0) <= 1) save('extraAt', Date.now()); setGroup(r.code); return RS.syncAll(); });   // قائمتنا هي أساس المجموعة، والمنضمّ يدمجها عنده
+    }).then(function () { RS.toast('الرمز جاهز ✓'); }, function () { RS.toast('تعذّر إنشاء الرمز'); }); });
     on('sync-join', 'click', function () { join($('sync-code').value.replace(/\D/g, '')); });
     on('sync-now', 'click', function () { RS.syncAll().then(function (ok) { RS.toast(ok ? 'تمت المزامنة ✓' : 'تعذّرت المزامنة'); }); });
     on('sync-leave', 'click', function () { setGroup(''); RS.toast('توقفت المزامنة على هذا الجوال'); });
