@@ -1,12 +1,18 @@
 {
- "checkedAt": "2026-12-30T10:08:50.634Z",
+ "checkedAt": "2026-12-31T09:59:42.284Z",
  "deadAfter": 2,
  "stations": {
+  "skynews": {
+   "name": "سكاي نيوز عربية",
+   "state": "ok",
+   "streak": 0,
+   "lastOk": "2026-12-31T09:59:42.284Z"
+  },
   "syriatv": {
    "name": "راديو تلفزيون سوريا",
    "state": "ok",
    "streak": 0,
-   "lastOk": "2026-12-30T10:08:50.634Z"
+   "lastOk": "2026-12-31T09:59:42.284Z"
   },
   "helmna": {
    "name": "راديو حلمنا",
@@ -17,218 +23,212 @@
   "karma": {
    "name": "الكرمة إف إم",
    "state": "dead",
-   "streak": 4,
+   "streak": 5,
    "lastOk": "2026-12-26T09:16:17.664Z"
-  },
-  "skynews": {
-   "name": "سكاي نيوز عربية",
-   "state": "ok",
-   "streak": 0,
-   "lastOk": "2026-12-30T10:08:50.634Z"
   },
   "mixfmlb": {
    "name": "ميكس إف إم",
    "state": "ok",
    "streak": 0,
-   "lastOk": "2026-12-30T10:08:50.634Z"
+   "lastOk": "2026-12-31T09:59:42.284Z"
   },
   "damascus": {
    "name": "إذاعة دمشق",
    "state": "ok",
    "streak": 0,
-   "lastOk": "2026-12-30T10:08:50.634Z"
+   "lastOk": "2026-12-31T09:59:42.284Z"
   },
   "shamfm": {
    "name": "شام إف إم",
    "state": "ok",
    "streak": 0,
-   "lastOk": "2026-12-30T10:08:50.634Z"
+   "lastOk": "2026-12-31T09:59:42.284Z"
   },
   "ninar": {
    "name": "نينار إف إم",
    "state": "ok",
    "streak": 0,
-   "lastOk": "2026-12-30T10:08:50.634Z"
+   "lastOk": "2026-12-31T09:59:42.284Z"
   },
   "asima": {
    "name": "العاصمة أونلاين",
    "state": "ok",
    "streak": 0,
-   "lastOk": "2026-12-30T10:08:50.634Z"
+   "lastOk": "2026-12-31T09:59:42.284Z"
   },
   "rozana": {
    "name": "راديو روزنة",
    "state": "ok",
    "streak": 0,
-   "lastOk": "2026-12-30T10:08:50.634Z"
-  },
-  "orman": {
-   "name": "أورمان جبل العرب",
-   "state": "ok",
-   "streak": 0,
-   "lastOk": "2026-12-30T10:08:50.634Z"
+   "lastOk": "2026-12-31T09:59:42.284Z"
   },
   "sadaljabal": {
    "name": "صدى الجبل",
    "state": "ok",
    "streak": 0,
-   "lastOk": "2026-12-30T10:08:50.634Z"
+   "lastOk": "2026-12-31T09:59:42.284Z"
+  },
+  "orman": {
+   "name": "أورمان جبل العرب",
+   "state": "ok",
+   "streak": 0,
+   "lastOk": "2026-12-31T09:59:42.284Z"
   },
   "arta": {
    "name": "آرتا إف إم",
    "state": "ok",
    "streak": 0,
-   "lastOk": "2026-12-30T10:08:50.634Z"
+   "lastOk": "2026-12-31T09:59:42.284Z"
   },
   "arabesk": {
    "name": "راديو أرابيسك",
    "state": "ok",
    "streak": 0,
-   "lastOk": "2026-12-30T10:08:50.634Z"
+   "lastOk": "2026-12-31T09:59:42.284Z"
   },
   "denge": {
    "name": "دنگێ قامشلو",
    "state": "ok",
    "streak": 0,
-   "lastOk": "2026-12-30T10:08:50.634Z"
+   "lastOk": "2026-12-31T09:59:42.284Z"
   },
   "rayan": {
    "name": "ريان إف إم",
    "state": "ok",
    "streak": 0,
-   "lastOk": "2026-12-30T10:08:50.634Z"
+   "lastOk": "2026-12-31T09:59:42.284Z"
   },
   "qadeem": {
    "name": "قديم إف إم",
    "state": "ok",
    "streak": 0,
-   "lastOk": "2026-12-30T10:08:50.634Z"
+   "lastOk": "2026-12-31T09:59:42.284Z"
   },
   "yeraz": {
    "name": "راديو يراز",
    "state": "ok",
    "streak": 0,
-   "lastOk": "2026-12-30T10:08:50.634Z"
-  },
-  "shabab": {
-   "name": "صوت الشباب",
-   "state": "dead",
-   "streak": 61,
-   "lastOk": null
+   "lastOk": "2026-12-31T09:59:42.284Z"
   },
   "rotanajo": {
    "name": "روتانا الأردن",
    "state": "ok",
    "streak": 0,
-   "lastOk": "2026-12-30T10:08:50.634Z"
+   "lastOk": "2026-12-31T09:59:42.284Z"
   },
   "rotana": {
    "name": "روتانا إف إم",
    "state": "ok",
    "streak": 0,
-   "lastOk": "2026-12-30T10:08:50.634Z"
+   "lastOk": "2026-12-31T09:59:42.284Z"
   },
   "mazaj": {
    "name": "مزاج إف إم",
    "state": "ok",
    "streak": 0,
-   "lastOk": "2026-12-30T10:08:50.634Z"
+   "lastOk": "2026-12-31T09:59:42.284Z"
+  },
+  "shabab": {
+   "name": "صوت الشباب",
+   "state": "dead",
+   "streak": 62,
+   "lastOk": null
   },
   "fann": {
    "name": "فن إف إم",
    "state": "ok",
    "streak": 0,
-   "lastOk": "2026-12-30T10:08:50.634Z"
+   "lastOk": "2026-12-31T09:59:42.284Z"
   },
   "sawtelghad": {
    "name": "صوت الغد",
    "state": "ok",
    "streak": 0,
-   "lastOk": "2026-12-30T10:08:50.634Z"
+   "lastOk": "2026-12-31T09:59:42.284Z"
   },
   "sawtelghadtarab": {
    "name": "صوت الغد طرب",
    "state": "ok",
    "streak": 0,
-   "lastOk": "2026-12-30T10:08:50.634Z"
-  },
-  "fairuz": {
-   "name": "فيروزيات",
-   "state": "ok",
-   "streak": 0,
-   "lastOk": "2026-12-30T10:08:50.634Z"
+   "lastOk": "2026-12-31T09:59:42.284Z"
   },
   "mcd": {
    "name": "مونت كارلو الدولية",
    "state": "ok",
    "streak": 0,
-   "lastOk": "2026-12-30T10:08:50.634Z"
+   "lastOk": "2026-12-31T09:59:42.284Z"
   },
   "bbcarabic": {
    "name": "بي بي سي عربي",
    "state": "ok",
    "streak": 0,
-   "lastOk": "2026-12-30T10:08:50.634Z"
-  },
-  "tayf": {
-   "name": "طيف إف إم",
-   "state": "ok",
-   "streak": 0,
-   "lastOk": "2026-12-30T10:08:50.634Z"
-  },
-  "qurantarateel": {
-   "name": "تراتيل قصيرة",
-   "state": "ok",
-   "streak": 0,
-   "lastOk": "2026-12-30T10:08:50.634Z"
+   "lastOk": "2026-12-31T09:59:42.284Z"
   },
   "qurancairo": {
    "name": "القرآن الكريم من القاهرة",
    "state": "ok",
    "streak": 0,
-   "lastOk": "2026-12-30T10:08:50.634Z"
+   "lastOk": "2026-12-31T09:59:42.284Z"
+  },
+  "qurantarateel": {
+   "name": "تراتيل قصيرة",
+   "state": "ok",
+   "streak": 0,
+   "lastOk": "2026-12-31T09:59:42.284Z"
   },
   "quranminshawi": {
    "name": "الشيخ المنشاوي",
    "state": "ok",
    "streak": 0,
-   "lastOk": "2026-12-30T10:08:50.634Z"
-  },
-  "nasaem": {
-   "name": "نسائم سوريا",
-   "state": "ok",
-   "streak": 0,
-   "lastOk": "2026-12-30T10:08:50.634Z"
-  },
-  "virginlb": {
-   "name": "فيرجن راديو لبنان",
-   "state": "ok",
-   "streak": 0,
-   "lastOk": "2026-12-30T10:08:50.634Z"
-  },
-  "emaar": {
-   "name": "إعمار إف إم",
-   "state": "ok",
-   "streak": 0,
-   "lastOk": "2026-12-30T10:08:50.634Z"
+   "lastOk": "2026-12-31T09:59:42.284Z"
   },
   "quranabdulbasit": {
    "name": "الشيخ عبد الباسط",
    "state": "ok",
    "streak": 0,
-   "lastOk": "2026-12-30T10:08:50.634Z"
-  },
-  "nagham": {
-   "name": "صوت النغم",
-   "state": "ok",
-   "streak": 0,
-   "lastOk": "2026-12-30T10:08:50.634Z"
+   "lastOk": "2026-12-31T09:59:42.284Z"
   },
   "quranafasy": {
    "name": "الشيخ مشاري العفاسي",
    "state": "ok",
    "streak": 0,
-   "lastOk": "2026-12-30T10:08:50.634Z"
+   "lastOk": "2026-12-31T09:59:42.284Z"
+  },
+  "virginlb": {
+   "name": "فيرجن راديو لبنان",
+   "state": "ok",
+   "streak": 0,
+   "lastOk": "2026-12-31T09:59:42.284Z"
+  },
+  "emaar": {
+   "name": "إعمار إف إم",
+   "state": "ok",
+   "streak": 0,
+   "lastOk": "2026-12-31T09:59:42.284Z"
+  },
+  "tayf": {
+   "name": "طيف إف إم",
+   "state": "ok",
+   "streak": 0,
+   "lastOk": "2026-12-31T09:59:42.284Z"
+  },
+  "fairuz": {
+   "name": "فيروزيات",
+   "state": "ok",
+   "streak": 0,
+   "lastOk": "2026-12-31T09:59:42.284Z"
+  },
+  "nagham": {
+   "name": "صوت النغم",
+   "state": "ok",
+   "streak": 0,
+   "lastOk": "2026-12-31T09:59:42.284Z"
+  },
+  "nasaem": {
+   "name": "نسائم سوريا",
+   "state": "ok",
+   "streak": 0,
+   "lastOk": "2026-12-31T09:59:42.284Z"
   }
  }
 }
